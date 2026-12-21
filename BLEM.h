@@ -151,6 +151,7 @@
                          BLEÄ£×é¸´Î»²»ÄÜ½â¾ö¸ÃÎÊÌâ£¬µ«ÊÇ£¬¶ÔBLEÄ£×éÍ¨¹ıÖ¸Áî»Ö¸´³ö³§Öµºó£¬Õû¸ö±íÄ£¿é»Ö¸´Õı³£¡£ÕâÃ´¿´»Ö¸´³ö³§ÖµµÄĞŞ¸´ÄÜÁ¦»¹ÊÇ´óÓÚ¸´Î»ÖØÆô¹¦Ğ§¡£ÎªÁËÄ£×é¸ü¿É¿¿£¬È¨ºâºó¾ö¶¨BLE_CMD_RESETÖ¸ÁîÖ´ĞĞ»Ö¸´³ö³§Öµ²Ù×÷; Éı¼¶°æ±¾ÎªU2.04
               2026.10.20£º¸ü¸Ä°æ±¾ÏÔÊ¾½çÃæ£¬"025-2.04" ±íÊ¾¿Ú¾¶25,°æ±¾U2.04£¬25¶ÔÓ¦G10£¬G16£¬G25¿Ú¾¶£¬°æ±¾±£³ÖU2.04£¬´Ë°æ±¾¼ÄÁË3¸öÑùÆ·¸ø»ªÍ¨½â¹¤×öĞÍÆÀ¡£
               2026.10.27£º´ÓĞÂ¹æ»®°æ±¾ºÅµÄ·µ»Ø£¬¼´°æ±¾ºÅÒª´ø»ØÔ­À´ÓĞµÄ°æ±¾ĞÅÏ¢Íâ£¬Òª´ø»Ø»ù±í¿Ú¾¶´óĞ¡ĞÅÏ¢£¬×ĞÏ¸¿¼ÂÇ£¬¼æÈİÒÔÍù°æ±¾£¬ÄÜÃ÷°×£¬²»¸ÉÈÅ£¬¶¨ÆğÊ¼°æ±¾Îª5
+              2026.12.16:µ÷ÕûĞ­ÒéÖĞµÄCtrlBit£¬ÓÉÔ­ÀíµÄ1¸ö×Ö½Úµ½2¸ö×Ö½Ú
 *****************************/
 //°æ±¾ĞÅÏ¢ÔÚºóÌ¨Îª1byteÊı¾İ£¬·¶Î§Îª[0,255]£¬²éÁËËùÓĞµÄÀúÊ·°æ±¾¼ÇÂ¼£¬ÔÚÓÃµÄ°æ±¾Çø¼äÎª[166£¬204]
 //°ÙÎ»ÓÃÀ´±íÊ¾¹«³ÆÁ÷Á¿µµÎ»£ºNominal Flow¶ÔÓ¦Öµ£¬ÊÜÊı¾İ·¶Î§ÏŞÖÆ£¬½ö3µµ0£¬1£¬2
@@ -171,7 +172,7 @@ unsigned short MainLoopOption;                        /*ÓÃÓÚÖ¸Ê¾Ö÷Ñ­»·²Ù×÷ÄÚÈİ*/
 #define DO_POWER_LOW_2ND            (0x0040)          /*´¦Àí¶ş¼¶µÍÑ¹*/
 #define DO_KEY_SHORT_PRESS          (0x0080)          /*°´¼ü¶Ì°´*/
 #define DO_KEY_LONG_PRESS           (0x0100)          /*°´¼ü³¤°´*/
-#define DO_BINDING_ACK              (0x0200)          /*°ó¶¨²Ù×÷Ê±Ó¦´ğ*/
+#define DO_BINDING_ACK__            (0x0200)          /*°ó¶¨²Ù×÷Ê±Ó¦´ğ*/
 #define DO_REFESH_DISPLAY           (0x0400)          /*Ë¢ĞÂÏÔÊ¾*/
 #define DO_BEEP_LONG                (0x0800)          /*·äÃùÆ÷³¤Éù*/
 #define DO_BEEP_SHORT               (0x1000)          /*·äÃùÆ÷¶ÌÉù*/  
@@ -235,6 +236,7 @@ NBÄ£×éµÄBLEM_302ºÍBLEM_862,ÒÔ¼°CAT1Ä£×éµÄBLEM_CAT1_415³ÌĞò£¬FalseStatusµÄµÍ4bit¶
 #define CAT1_UPLINKING_F            (0x0002)          /*CAT1Ä£×éÉÏ±¨ÖĞ£¬°´¼üÊ±Èç¹ûÄ£×éÊÇĞİÃß×´Ì¬£¬ÔòÖÃÎ»£¬ÉÏ±¨Íê³É£¨ÊÕÓ¦´ğ½áÊø£©*/
 #define VOLUME_SNSR_SIGN_F          (0x0004)          /*°ë¸öÂö³å*/
 #define USER_USED_F                 (0x0008)          /*ÓÃ»§Ê¹ÓÃ±êÖ¾*/ 
+//#define UPLINK_UMU_ARRAY_F          (0x0010)
 #define BLE_CONNECTING_F            (0x0020)          /*BLEÁ¬½ÓÖĞ*/
 #define GET_COULD_RSP_F             (0x0040)          /*ÊÕµ½ÔÆ¶ËÓ¦´ğ±êÖ¾*/
 #define MOTOR_STATE_OPEN_F          (0x0080)          /*Âí´ï×´Ì¬¿ª±êÖ¾£¬ÖÃÎ»Îª¿ª£¬¸´Î»Îª¹Ø*/
@@ -309,7 +311,8 @@ typedef struct
 	unsigned long long MeterId;                      /*±íºÅ,Ê¹ÓÃµÍÎ»µÄ6×Ö½Ú.*/    
     unsigned long CardId;                            /*IC¿¨±í¶ÔÓ¦ÓÃ»§¿¨ºÅ*/    
     long PurchaseX_;                                 /*¸ù¾İRunningMode×Ô¶¯Æ¥ÅäPurchaseV,PurchaseRMB£¬¼ÆÁ¿Ä£Ê½£¬1´ú±í0.1Á¢·½£¬½ğ¶îÄ£Ê½1´ú±í1Ôª£¬ĞèÒª±í¶ËÆ¥Åä*/ 
-	unsigned long DetLinkElapsed;                    /*Ì½²âÆ÷Á¬½ÓºóµÄÊ±¼ä³¤¶È£¬µ¥Î»ÎªÃë£¬Á¬½ÓºóÇå0£¬Èç¹ûÊ±³¤´ïµ½DetPara.UnlinkTriggerÖµ£¨Ğ¡Ê±£©£¬Ôò´¥·¢ÉÏ±¨.*/ 
+	//unsigned long DetLinkElapsed;                    /*Ì½²âÆ÷Á¬½ÓºóµÄÊ±¼ä³¤¶È£¬µ¥Î»ÎªÃë£¬Á¬½ÓºóÇå0£¬Èç¹ûÊ±³¤´ïµ½DetPara.UnlinkTriggerÖµ£¨Ğ¡Ê±£©£¬Ôò´¥·¢ÉÏ±¨.*/ 
+	unsigned long UmuTelegramSeq;	
 	//±¾Çø¿é20bytes
 	
 	//
@@ -330,12 +333,13 @@ typedef struct
     unsigned short Price3Imp;                        /*µ¥¼Û3*/ 
 	unsigned short ReqInterval;                      /*NBÇëÇó¼ä¸ô,µ¥Î»Îª·ÖÖÓ,¸Ã±äÁ¿½öÔÚÆğÊ¼Ö¡ÉÏ±¨Ê±£¬ÊµÊ±Í¬²½Pres.ReqInterval*/ 	
 	unsigned short Voltage_;                         /*ÔÚHC32L136³ÌĞòÖĞ£¬Voltage_¶ÔÓ¦×ª»»ºóµÄÊµ¼ÊµçÑ¹Öµ£¬±ÈÈçVoltage_ Öµ 625 ±íÊ¾6.25V*/
+	
 	//±¾Çø¿é34bytes
-
 	//
-	ServerEndpoint Endpoint;                         /*·şÎñÆ÷¶Ë¿Ú*/ 
-	DetParaInfo DetPara;                             /*±¨¾¯Æ÷²ÎÊı*/ 
-	//±¾Çø¿é8bytes
+	unsigned short CtrlBit;                          /*¿ØÖÆBIT*/
+	ServerEndpoint Endpoint;  //6byte                /*·şÎñÆ÷¶Ë¿Ú*/ 
+	DetParaInfo DetPara;      //2byte                /*±¨¾¯Æ÷²ÎÊı*/ 	
+	//±¾Çø¿é10bytes
 
 	//
 	char DetPass[16];                                /*Ì½²âÆ÷ÉÏ±¨Êı¾İ,ÕûÀíºóÖ±½ÓÍ¸´«¸øºóÌ¨½âÎö*/ 
@@ -353,7 +357,7 @@ typedef struct
 	char BleSeg;                                     /*BLEÉÏ±¨µØÖ·¶ÎÖ¸Ê¾,Êı¾İ·¶Î§[0,5],±êÊ¶µ±Ç°ÉÏĞĞµÄÊı¾İ*/ 
     char Attack;                                     /*¼ÇÂ¼Á½¸É»É¹ÜÍ¬Ê±ÎüºÏµÄ´ÎÊı,ÓÃÓÚÅĞ¶Ï´Å¹¥»÷*/   
     char ModuleModel;                                /*Ä£×éĞÍºÅ£º·ÖÅä2¸öbit£¬·¶Î§[0,3],ÕâÑù¿ÉÒÔÔÚADV_SEGÖĞÉÏ±¨£¬°´ÕÕÄ£×é²ÉÑù¿ª·¢µÄË³Ğò¹æ»®£º0 - Î´ÖªÄ£×é£» 1 - NT26£»2 - HM609A£»3 - Ô¤Áô */    
-	char DetLinkEvent;                               /*Ì½²âÆ÷ÊÂ¼ş*/
+	//char DetLinkEvent;                             /*Ì½²âÆ÷ÊÂ¼ş*/
 	char DetEventTab;                                /*Ì½²âÆ÷ÊÂ¼ş±êÇ©*/			    
     char ListenTime;                                 /*ÕìÌıÊ±³¤,µ¥Î»Ãë,ºÍÉ¨Ãè²ÎÊıÖĞµÄ"Ò»´ÎÉ¨ÃèÈÎÎñ³ÖĞøµÄ×î³¤Ê±¼ä"ÒÔ¼°Á¬½Ó²ÎÊıÖĞµÄ" Á¬½ÓÊ§°Ü¼à²â³¬Ê±"ÓĞ¹ØÁª.*/ 
     char ConnectTime;                                /*Á¬½Ó³¬Ê±´ÎÊı*/
@@ -362,9 +366,8 @@ typedef struct
     char Module;                                     /*Ö¸Ê¾³ÌĞò°üº¬µÄÄ£×é£¬±¾²ÎÊıÔÚ³ÌĞòÆğÊ¼¹Ì¶¨*/ 
     char RunningMode;                                /*ÔËĞĞÄ£Ê½*/ 
     char UpExplain;                                  /*ÉÏĞĞÊı¾İ¶ÎµÄ½âÊÍËµÃ÷.*/  
-    char CtrlBit;                                    /*¿ØÖÆBIT*/ 
 	StepStartDate StepStart;                         /*½×ÌİÆğÊ¼ÈÕÆÚ-¼ÇÂ¼±í¶ËÊµ¼ÊµÄ½×Ìİ½áËãÈÕ*/ 	
-	//±¾Çø¿é22bytes
+	//±¾Çø¿é20bytes
 	
     unsigned short CheckSum;                         /*ÒÔÉÏ×Ö½ÚµÄĞ§Ñé, Ğ§ÑéËùÓĞ´æ´¢framÊı¾İ.*/
 }PresInfo;  
@@ -390,15 +393,16 @@ PresInfo Pres;
 
 #define FLASH_CRC_LEN               (0x9000)          /* ¼ÆËãflash crcµÄ×Ö½Ú³¤¶È£¬ÕâÒªÇó³ÌĞòÁ¿Ğ¡ÓÚ0x9000£¬¼´£º36864*/
 
-/*Down.CtrlBit, Ö´ĞĞË³Ğò´ÓBIT0µ½BIT7*/
-#define INIT_PRES_INFO              (0x01)            /*Ô¶³Ì³õÊ¼»¯,³õÊ¼»¯ÏàÓ¦Êı¾İ, ²»ĞèÒª»Ö¸´³ö³§ÖµÖ¸Áî£¬¿ÉÒÔÍ¨¹ı²ÎÊı´ïµ½Ä¿µÄ¡£×¢Òâ: smmÖĞÖ±½ÓÆ¥Åä0x01,¸Ã²ÎÊıÎ»²»¿ÉËæÒâµ÷Õû*/
-#define ADMINISTRATOR_MANAGE        (0x02)            /*¹ÜÀíÔ±¹ÜÀí*/ 
-#define MINI_PROGRAM_MANAGE         (0x04)            /*Ğ¡³ÌĞò¹ÜÀí£¬Ò»°ãÓÉĞ¡³ÌĞòÁ¬½ÓµÄÊ±ºò£¬ºóÌ¨ÊµÊ±Éú³É*/
-#define SET_MANAGE_CLOSE            (0x08)            /*ÖÃÎ»¹ÜÀí¹Ø·§±êÖ¾*/
-#define SET_PROTECT_CLOSE           (0x10)            /*ÖÃÎ»±£»¤¹Ø·§±êÖ¾*/
-#define SET_DISABLED_KEY            (0x20)            /*½ûÖ¹°´¼üÉÏ±¨Êı¾İ£¬¼´³¤°´°´¼üÆô¶¯ÉÏ±¨¹¦ÄÜÊ§Ğ§£¬ÉèÖÃ¸Ã±êÖ¾Î»µÄÄ¿µÄ£¬±ÜÃâ´¥Ãş°´¼üµÄ²»ÎÈ¶¨£¬µ¼ÖÂÒ»Ö±ÉÏ±¨£¬Ò²Ô¤Áô×èÖ¹ÓÃ»§Ò»Ö±°´¼üÊÖ¶Î*/
-#define SET_POWER_LOW_1ST           (0x40)            /*ÖÃÎ»Ò»¼¶µÍÑ¹±êÖ¾±êÖ¾,Ô¤·ÀĞÔ²ÎÊı£¬Êµ¼ÊÓ¦ÓÃÖĞ£¬Ô¤ÁôÁé»îµ÷ÕûÒ»¼¶µÍÑ¹±¨¾¯µãÎ»ÖÃ*/
-//#define SET_LED_ON                (0x80)            /*ÖÃÎ»LEDµãÁÁ£¬´Ë´¦Õ¼Î»£¬ÔÚBLEM_CAT1_021°æÖĞÊ¹ÓÃ*/
+/*Down.CtrlBit, Ö´ĞĞË³Ğò´ÓBIT0µ½BITF*/
+#define INIT_PRES_INFO              (0x0001)          /*Ô¶³Ì³õÊ¼»¯,³õÊ¼»¯ÏàÓ¦Êı¾İ, ²»ĞèÒª»Ö¸´³ö³§ÖµÖ¸Áî£¬¿ÉÒÔÍ¨¹ı²ÎÊı´ïµ½Ä¿µÄ¡£×¢Òâ: smmÖĞÖ±½ÓÆ¥Åä0x01,¸Ã²ÎÊıÎ»²»¿ÉËæÒâµ÷Õû*/
+#define ADMINISTRATOR_MANAGE        (0x0002)          /*¹ÜÀíÔ±¹ÜÀí*/ 
+#define MINI_PROGRAM_MANAGE         (0x0004)          /*Ğ¡³ÌĞò¹ÜÀí£¬Ò»°ãÓÉĞ¡³ÌĞòÁ¬½ÓµÄÊ±ºò£¬ºóÌ¨ÊµÊ±Éú³É*/
+#define SET_MANAGE_CLOSE            (0x0008)          /*ÖÃÎ»¹ÜÀí¹Ø·§±êÖ¾*/
+#define SET_PROTECT_CLOSE           (0x0010)          /*ÖÃÎ»±£»¤¹Ø·§±êÖ¾*/
+#define SET_DISABLED_KEY            (0x0020)          /*½ûÖ¹°´¼üÉÏ±¨Êı¾İ£¬¼´³¤°´°´¼üÆô¶¯ÉÏ±¨¹¦ÄÜÊ§Ğ§£¬ÉèÖÃ¸Ã±êÖ¾Î»µÄÄ¿µÄ£¬±ÜÃâ´¥Ãş°´¼üµÄ²»ÎÈ¶¨£¬µ¼ÖÂÒ»Ö±ÉÏ±¨£¬Ò²Ô¤Áô×èÖ¹ÓÃ»§Ò»Ö±°´¼üÊÖ¶Î*/
+#define SET_POWER_LOW_1ST           (0x0040)          /*ÖÃÎ»Ò»¼¶µÍÑ¹±êÖ¾±êÖ¾,Ô¤·ÀĞÔ²ÎÊı£¬Êµ¼ÊÓ¦ÓÃÖĞ£¬Ô¤ÁôÁé»îµ÷ÕûÒ»¼¶µÍÑ¹±¨¾¯µãÎ»ÖÃ*/
+//#define SET_LED_ON                (0x0080)          /*ÖÃÎ»LEDµãÁÁ£¬´Ë´¦Õ¼Î»£¬ÔÚBLEM_CAT1_021°æÖĞÊ¹ÓÃ*/
+#define GET_UMU_ARRAY               (0x0100)          /*ÖÃÎ»»ñÈ¡±í¶ËµÄUmuInfo[]*/
 
 //BLEÏÂĞĞÖ¸Áî
 #define MANAGE_CMD                  (0x01)            //¹ÜÀí
@@ -467,30 +471,63 @@ BleUpInfo BleUp;
 
 #define BLE_UP_INFO_LEN             (20)             /*Í¨¹ıBLEÉÏĞĞµÄÊı¾İ³¤¶È.*/
 
+typedef struct
+{   
+	unsigned long TelegramSeq;          //±¨ÎÄĞòºÅ
+	char InspectionMode;                //¼ì²éÄ£Ê½£¬·Ç0£ºinspection mode£» 0£ºnormal mode      
+    char OutputType;                    //Êı¾İÊä³öÀàĞÍ 0£º±ê×¼Êä³ö  1£ºÔöÒæÊä³ö  2£ºÎÂ¶ÈÊä³ö  3£ºÑ¹Á¦Êä³ö	
+	char State;                         //Êı¾İ·ÖÎö×´Ì¬£¬Ö¸Ê¾¸ÃÌõÊı¾İ´¦ÀíÇé¿ö
+	char Reserved;                      //Ô¤Áô
+	unsigned long long Timestamp;       //±¨ÎÄÊ±¼ä´Á 
+	long Qusm;                          //Ë²Ê±Á÷Á¿
+	unsigned long Tup;                  //Ë³Á÷Ê±¼ä
+	unsigned long Tdown;                //ÄæÁ÷Ê±¼ä
+	unsigned long Pressure;             //Ñ¹Á¦
+	short Temp;                         //ÎÂ¶È	
+	char Gainup;                        //ÔöÒæup
+	char Gaindw;                        //ÔöÒædw	
+    unsigned short Crc;                 //ÒÔÉÏ×Ö½ÚcrcĞ£Ñé         
+}UmuInfo;
+
+#define UMU_INFO_LEN                   (38) 
+
+#define UMU_INFO_ARRAY_LEN             (200)   //ÔÊĞí×î´óÖµÎª250
+UmuInfo Umu[UMU_INFO_ARRAY_LEN];
+
+char UmuCollectOffset;    //³¬ÉùÊı¾İÊÕ¼¯Æ«ÒÆ
+char UmuUplinkOffset;     //ÉÏ±¨³¬ÉùÊı¾İµ½ºóÌ¨Ö¸ÕëÆ«ÒÆ
+char UmuUplinkCnt;        //¼ÇÂ¼Êı¾İÌõÊı
+char UmuUplinkFlg;        //ÉÏ±¨±êÊ¶£¬Îª1±íÊ¾ĞèÒªÉÏ±¨Êı¾İµ½ºóÌ¨
+
 //È«¾Ö±äÁ¿,ÁÙÊ±±äÁ¿
 union
 {
     unsigned long long LL[0x0C];                     /*ÅĞ¶ÏÉèÖÃ±íºÅ»òÕßÊÇ¸üĞÂtotalV*/
-    long L[0x19];                                      /*Ó¦ÓÃpurchaseXÔËËã,±ØĞëÎªÓĞ·ûºÅÀàĞÍ*/
+    long L[0x19];                                    /*Ó¦ÓÃpurchaseXÔËËã,±ØĞëÎªÓĞ·ûºÅÀàĞÍ*/
     unsigned short S[0x32];
     char B[0x64];                                    
 }Temp;
 
 char DisView;                                       /*Ö¸Ê¾µ±Ç°µÄÏÔÊ¾*/
 char DisTimer;                                      /*ÓÃÓÚÃ¿Ò»ÆÁÏÔÊ¾µÄ¼ÆÊ±*/
-
 char DeepSleep;                                     /*ÓÃÓÚ±êÊ¶µ±Ç°µÄDeepSleep×´Ì¬£¬Îª1±íÊ¾½øÈëµÍ¹¦ºÄ×´Ì¬£¬Îª0±íÊ¾ÍË³öµÍ¹¦ºÄ×´Ì¬*/
-
 char WDTFeedCnt;   
-char BindingAckCnt;
+//char BindingAckCnt;
 char DisabledKeyCnt;                                /*½ûÖ¹°´¼üÉÏ±¨¹¦ÄÜ¼ÆÊı£¬µ¥Î»Îª·ÖÖÓ£¬DISABLED_KEY_UPLINK_FÖÃÎ»ºó£¬Éè¶¨Ê±¼äÄÚ£¬³¤°´²»ÉÏ±¨*/
 
 
 #define WDT_FEED_INTERVAL        (25)               /* Òç³öÊ±¼äÉèÖÃÎª -1111£º52.4s  ×¢Òâ£º ¨C ÓÉÓÚWDTÕñµ´Æ÷ÊÇµÍ¾«¶ÈµÄRCÕñµ´Æ÷£¬Ç¿ÁÒ½¨ÒéÔÚWDT¼ÆÊıÆ÷¼ÆÊıÖµµ½´ïÒç; ³öÖµµÄÒ»°ëÖ®Ç°¶ÔWDT½øĞĞÇåÁã¡£*/
 //#define WDT_FEED_INTERVAL      (70)               /*Éè¶¨³¬³öÒç³öÊ±¼ä£¬ÓÃÓÚ²âÊÔ*/
 
-
 #define DEVICE_NAME_LEN               (0x04)
 char DEVICE_NAME[DEVICE_NAME_LEN] = {'B','L','E','M'};
+
+
+
+
+
+
+
+
 
 

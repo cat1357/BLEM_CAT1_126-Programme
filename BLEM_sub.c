@@ -462,14 +462,14 @@ void ManagePresFalseStatus(char level)
 {   //   
     refreshAskBuyOverdraftFlg();   //刷新ASK_BUY_F,REMAIN_RUN_OUT_OF_F
     
-    if(Pres.FalseStatus & MAGNET_ATTACK_F)
-    {   //
-        if(((VOLUME_SNSR_1_PxIN & VOLUME_SNSR_1_P) != 0)
-        || ((VOLUME_SNSR_2_PxIN & VOLUME_SNSR_2_P) != 0))
-        {   //不同时吸合
-            Pres.FalseStatus &= ~MAGNET_ATTACK_F;
-        }
-    }
+	//if(Pres.FalseStatus & MAGNET_ATTACK_F)
+	//{   //
+	//	if(((VOLUME_SNSR_1_PxIN & VOLUME_SNSR_1_P) != 0)
+	//	|| ((VOLUME_SNSR_2_PxIN & VOLUME_SNSR_2_P) != 0))
+	//	{   //不同时吸合
+	//		Pres.FalseStatus &= ~MAGNET_ATTACK_F;
+	//	}
+	//}
     
     //Pres.FalseStatus &= ~PROTECT_CLOSE_F ;   //PROTECT_CLOSE_F标识在接口外管理. 
     //Pres.FalseStatus &= ~(VALVE_LEAK_F + CAP_LEAK_SIGN_F);	
@@ -552,7 +552,8 @@ void InitPresInfo(void)
 	
 	Pres.DetPara.LinkInterval = 6;
 	Pres.DetPara.UnlinkTrigger = 24;
-	Pres.DetLinkElapsed = 0;
+	//Pres.DetLinkElapsed = 0;
+	Pres.UmuTelegramSeq = 0;
 
     Pres.PrevClientId = Pres.ClientId;   //ClientId改变前,记录当前的数据.
     Pres.ClientId = 0;                   //PrevClientId和ClientId不一致,后台会通过PrevClientId清理库中的tb_nb5meterdata数据.   
@@ -869,13 +870,9 @@ void LoadBleUpInfo(char bleSeg)   //136上报需要携带HC32L136标志，后台区分解码ADC
 		{
         Copy(&Pres.DetPass[0], (char*)&BleUp.Data[0], 16);    //GasaData[]		
 		BleUp.Data[14] = Pres.DetPara.UnlinkTrigger;	      //根据协议，最后2字节需要替换表端的参数和数据	
-		Temp.L[0] = Pres.DetLinkElapsed;	                  //DetLinkElapsed转换为小时单位
-        //#if DEBUG
-		//Temp.L[0] /= 60;
-        //#else
-		Temp.L[0] /= 3600;
-        //#endif		
-		BleUp.Data[15] = (Temp.L[0] > 0xff) ? 0xff : Temp.B[0];	
+		//Temp.L[0] = Pres.DetLinkElapsed;	                  //DetLinkElapsed转换为小时单位
+		//Temp.L[0] /= 3600;	
+		//BleUp.Data[15] = (Temp.L[0] > 0xff) ? 0xff : Temp.B[0];	
         //上报数据要求必须携带Pres.UpExplain，由于字节不够原因，这里不携带，后台默认携带OPERATION_EXECUTED_SUCC
         break;
 		}
@@ -916,7 +913,7 @@ void DealwithCtrlBit(void)
     
     if(Pres.CtrlBit & ADMINISTRATOR_MANAGE)
     {
-        ManagePresFalseStatus(1);       
+        ManagePresFalseStatus(1);    
     } 
     
     if(Pres.CtrlBit & MINI_PROGRAM_MANAGE)
@@ -937,8 +934,6 @@ void DealwithCtrlBit(void)
 	
 	if(Pres.CtrlBit & SET_DISABLED_KEY)
     {
-		//Pres.SystemStatus |= DISABLED_KEY_UPLINK_F;
-		//DisKeyUplinkCnt = 0;
 		Pres.FalseStatus |= DISABLED_KEY_F;
 		DisabledKeyCnt = 0;  
     }
@@ -946,6 +941,16 @@ void DealwithCtrlBit(void)
 	if(Pres.CtrlBit & SET_POWER_LOW_1ST)     //通过指令设置一级低压
     {
 		MainLoopOption |= DO_POWER_LOW_1ST;  
+    }
+	
+	if(Pres.CtrlBit & GET_UMU_ARRAY)     //通过指令设置一级低压
+    {		
+		if(UmuUplinkFlg == 0 && (Pres.SystemStatus & USER_USED_F) == 0)
+		{
+			UmuUplinkFlg = 1;   //置1，启动数据上报.
+			UmuUplinkOffset = UmuCollectOffset - 1;
+			UmuUplinkCnt = 0;
+		}
     }
 }
 
@@ -962,8 +967,7 @@ void ImportBleDownToPres(void)
     switch(BleDown.Cmd)
     {
     case MANAGE_CMD:  
-        Pres.CtrlBit = BleDown.Para[0];               
-   
+		Copy(&BleDown.Para[0], (char*)&Pres.CtrlBit, 2);     
         Copy(&BleDown.Para[2], (char*)&Temp.S[1], 2);     //optionalFunc  
         if(Temp.S[1] & FIXED_EFFECT_BIT)   
         {   
@@ -1265,8 +1269,8 @@ void DecodeBleDownToPres(void)
                 if(BleDown.ClientId == 0xfffe)
                 {   //
                     Copy(&BleDown.MeterId[0], &Pres.DetPass[0], 16);                //保存透传数据.		
-					Copy((char*)(&BleDown.MeterId[0] + 6), &Pres.DetLinkEvent, 1);   
-                    Copy((char*)(&BleDown.MeterId[0] + 7), &Pres.DetEventTab, 1);     
+					//Copy((char*)(&BleDown.MeterId[0] + 6), &Pres.DetLinkEvent, 1);   
+                    //Copy((char*)(&BleDown.MeterId[0] + 7), &Pres.DetEventTab, 1);     
                     Pres.UpExplain = OPERATION_EXECUTED_SUCC;   
                     Pres.BleSeg = ACK_DET_SEG;                                      //应答报警器段是上报给报警器的.
                 }

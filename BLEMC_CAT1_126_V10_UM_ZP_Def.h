@@ -14,7 +14,7 @@
 #ifndef __BLEM_CAT1_126_V10_DEF__
 #define __BLEM_CAT1_126_V10_DEF__
 
-#define DEBUG                       (0) 
+#define DEBUG                       (1) 
 
 #define STR_QIOPEN                  "AT+QIOPEN=1,0,\"UDP\",\"www.zp09.cn\",1025,0,0\r"    //NT26 , HM609A
 #define STR_MIPOPEN                 "AT+MIPOPEN=0,\"UDP\",\"www.zp09.cn\",1025,60,3\r"    //ML307R
@@ -114,45 +114,40 @@
 
 #define DFT_OPTIONAL_FUNC           (FIXED_EFFECT_BIT + CARD_OPERATE_ENABLE + AUTO_TIME_CAL_ENABLED + MAGNET_ATTACK_CLOSE + SNSR_BREAK_CLOSE + POWER_LOW_2ND_CLOSE + LCD_DIS_ON_CEASELESS)		
 
-/*端口的定义*/
-//BLE模组走LPUART0通道
-#define BLE_LPUART0_TX_P            (BITA)
-#define BLE_LPUART0_TX_PxSEL        PC10_SEL
-#define BLE_LPUART0_TX_PxADS        PCADS											  
-#define BLE_LPUART0_TX_PxDIR        PCDIR
-#define BLE_LPUART0_TX_PxDR         PCDR
-#define BLE_LPUART0_TX_PxPU         PCPU
-#define BLE_LPUART0_TX_PxOD         PCOD
-#define BLE_LPUART0_TX_PxIN         PCIN
-#define BLE_LPUART0_TX_PxOUT        PCOUT
-#define BLE_LPUART0_TX_PxBSET       PCBSET
-#define BLE_LPUART0_TX_PxBCLR       PCBCLR
-#define BLE_LPUART0_TX_PxBSETCLR    PCBSETCLR
-
-#define BLE_LPUART0_RX_P            (BITB)
-#define BLE_LPUART0_RX_PxSEL        PC11_SEL
-#define BLE_LPUART0_RX_PxSEL_LPUART0_RXD   (2)        //010 --- LPUART0_RXD 
-#define BLE_LPUART0_RX_PxADS        PCADS												  
-#define BLE_LPUART0_RX_PxDIR        PCDIR
-#define BLE_LPUART0_RX_PxDR         PCDR
-#define BLE_LPUART0_RX_PxPU         PCPU
-#define BLE_LPUART0_RX_PxOD         PCOD
-#define BLE_LPUART0_RX_PxIN         PCIN
-#define BLE_LPUART0_RX_PxOUT        PCOUT
-#define BLE_LPUART0_RX_PxBSET       PCBSET
-#define BLE_LPUART0_RX_PxBCLR       PCBCLR
-#define BLE_LPUART0_RX_PxBSETCLR    PCBSETCLR
-
-//
-#if BLE_LPUART0_TX_P | BLE_LPUART1_TX_P 
-#define DFT_MODULE                  (BLE_S_MODULE + CAT1_MODULE)        //CAT1模组必须携带
-#else
 #define DFT_MODULE                  (CAT1_MODULE)
-#endif
+
+//UMU模组走LPUART0通道
+#define UMU_LPUART0_TX_P            (BITA)
+#define UMU_LPUART0_TX_PxSEL        PC10_SEL
+#define UMU_LPUART0_TX_PxADS        PCADS
+#define UMU_LPUART0_TX_PxDIR        PCDIR
+#define UMU_LPUART0_TX_PxDR         PCDR
+#define UMU_LPUART0_TX_PxPU         PCPU
+#define UMU_LPUART0_TX_PxOD         PCOD
+#define UMU_LPUART0_TX_PxIN         PCIN
+#define UMU_LPUART0_TX_PxOUT        PCOUT
+#define UMU_LPUART0_TX_PxBSET       PCBSET
+#define UMU_LPUART0_TX_PxBCLR       PCBCLR
+#define UMU_LPUART0_TX_PxBSETCLR    PCBSETCLR
+
+#define UMU_LPUART0_RX_P            (BITB)
+#define UMU_LPUART0_RX_PxSEL        PC11_SEL
+#define UMU_LPUART0_RX_PxSEL_LPUART0_RXD   (2)        //010 --- LPUART0_RXD 
+#define UMU_LPUART0_RX_PxADS        PCADS
+#define UMU_LPUART0_RX_PxDIR        PCDIR
+#define UMU_LPUART0_RX_PxDR         PCDR
+#define UMU_LPUART0_RX_PxPU         PCPU
+#define UMU_LPUART0_RX_PxOD         PCOD
+#define UMU_LPUART0_RX_PxIN         PCIN
+#define UMU_LPUART0_RX_PxOUT        PCOUT
+#define UMU_LPUART0_RX_PxBSET       PCBSET
+#define UMU_LPUART0_RX_PxBCLR       PCBCLR
+#define UMU_LPUART0_RX_PxBSETCLR    PCBSETCLR
 
 //CAT1模组走LPUART1通道
 #define CAT1_LPUART1_TX_P           (BIT0)
 #define CAT1_LPUART1_TX_PxSEL       PA00_SEL
+#define CAT1_LPUART1_TX_PxSEL_LPUART1_TXD   (2)        //010 --- LPUART1_TXD 
 #define CAT1_LPUART1_TX_PxADS       PAADS												  
 #define CAT1_LPUART1_TX_PxDIR       PADIR
 #define CAT1_LPUART1_TX_PxDR        PADR
@@ -247,44 +242,44 @@
 #define VIEW_KEY_Px_ICLR            PB_ICLR
 #define VIEW_KEY_Px_STAT            PB_STAT
        
-#define VOLUME_SNSR_1_P             (BIT6)
-#define VOLUME_SNSR_1_PxSEL         PD06_SEL
-#define VOLUME_SNSR_1_PxADS         PDADS												  
-#define VOLUME_SNSR_1_PxDIR         PDDIR
-#define VOLUME_SNSR_1_PxDR          PDDR
-#define VOLUME_SNSR_1_PxPU          PDPU
-#define VOLUME_SNSR_1_PxOD          PDOD
-#define VOLUME_SNSR_1_PxIN          PDIN
-#define VOLUME_SNSR_1_PxOUT         PDOUT
-#define VOLUME_SNSR_1_PxBSET        PDBSET
-#define VOLUME_SNSR_1_PxBCLR        PDBCLR
-#define VOLUME_SNSR_1_PxBSETCLR     PDBSETCLR
-
-#define VOLUME_SNSR_2_P             (BIT7)
-#define VOLUME_SNSR_2_PxSEL         PD07_SEL
-#define VOLUME_SNSR_2_PxADS         PDADS												  
-#define VOLUME_SNSR_2_PxDIR         PDDIR
-#define VOLUME_SNSR_2_PxDR          PDDR
-#define VOLUME_SNSR_2_PxPU          PDPU
-#define VOLUME_SNSR_2_PxOD          PDOD
-#define VOLUME_SNSR_2_PxIN          PDIN
-#define VOLUME_SNSR_2_PxOUT         PDOUT
-#define VOLUME_SNSR_2_PxBSET        PDBSET
-#define VOLUME_SNSR_2_PxBCLR        PDBCLR
-#define VOLUME_SNSR_2_PxBSETCLR     PDBSETCLR
-
-#define VOLUME_POWER_P              (BITF)    
-#define VOLUME_POWER_PxSEL          PA15_SEL
-#define VOLUME_POWER_PxADS          PAADS												  
-#define VOLUME_POWER_PxDIR          PADIR
-#define VOLUME_POWER_PxDR           PADR
-#define VOLUME_POWER_PxPU           PAPU
-#define VOLUME_POWER_PxOD           PAOD
-#define VOLUME_POWER_PxIN           PAIN
-#define VOLUME_POWER_PxOUT          PAOUT
-#define VOLUME_POWER_PxBSET         PABSET
-#define VOLUME_POWER_PxBCLR         PABCLR
-#define VOLUME_POWER_PxBSETCLR      PABSETCLR
+//#define VOLUME_SNSR_1_P             (BIT6)
+//#define VOLUME_SNSR_1_PxSEL         PD06_SEL
+//#define VOLUME_SNSR_1_PxADS         PDADS												  
+//#define VOLUME_SNSR_1_PxDIR         PDDIR
+//#define VOLUME_SNSR_1_PxDR          PDDR
+//#define VOLUME_SNSR_1_PxPU          PDPU
+//#define VOLUME_SNSR_1_PxOD          PDOD
+//#define VOLUME_SNSR_1_PxIN          PDIN
+//#define VOLUME_SNSR_1_PxOUT         PDOUT
+//#define VOLUME_SNSR_1_PxBSET        PDBSET
+//#define VOLUME_SNSR_1_PxBCLR        PDBCLR
+//#define VOLUME_SNSR_1_PxBSETCLR     PDBSETCLR
+//
+//#define VOLUME_SNSR_2_P             (BIT7)
+//#define VOLUME_SNSR_2_PxSEL         PD07_SEL
+//#define VOLUME_SNSR_2_PxADS         PDADS												  
+//#define VOLUME_SNSR_2_PxDIR         PDDIR
+//#define VOLUME_SNSR_2_PxDR          PDDR
+//#define VOLUME_SNSR_2_PxPU          PDPU
+//#define VOLUME_SNSR_2_PxOD          PDOD
+//#define VOLUME_SNSR_2_PxIN          PDIN
+//#define VOLUME_SNSR_2_PxOUT         PDOUT
+//#define VOLUME_SNSR_2_PxBSET        PDBSET
+//#define VOLUME_SNSR_2_PxBCLR        PDBCLR
+//#define VOLUME_SNSR_2_PxBSETCLR     PDBSETCLR
+//
+//#define VOLUME_POWER_P              (BITF)    
+//#define VOLUME_POWER_PxSEL          PA15_SEL
+//#define VOLUME_POWER_PxADS          PAADS												  
+//#define VOLUME_POWER_PxDIR          PADIR
+//#define VOLUME_POWER_PxDR           PADR
+//#define VOLUME_POWER_PxPU           PAPU
+//#define VOLUME_POWER_PxOD           PAOD
+//#define VOLUME_POWER_PxIN           PAIN
+//#define VOLUME_POWER_PxOUT          PAOUT
+//#define VOLUME_POWER_PxBSET         PABSET
+//#define VOLUME_POWER_PxBCLR         PABCLR
+//#define VOLUME_POWER_PxBSETCLR      PABSETCLR
 
 #define OPERATE_CARD_P              (BIT5)    
 #define OPERATE_CARD_PxSEL          PD05_SEL
@@ -380,44 +375,57 @@
 #define CAT1VCC_CTRL_PxBCLR         PABCLR
 #define CAT1VCC_CTRL_PxBSETCLR      PABSETCLR
 
-#define BLE_CONN_IND_P              (BIT9)
-#define BLE_CONN_IND_PxSEL          PB09_SEL
-#define BLE_CONN_IND_PxADS          PBADS												  
-#define BLE_CONN_IND_PxDIR          PBDIR
-#define BLE_CONN_IND_PxDR           PBDR
-#define BLE_CONN_IND_PxPU           PBPU
-#define BLE_CONN_IND_PxOD           PBOD
-#define BLE_CONN_IND_PxIN           PBIN
-#define BLE_CONN_IND_PxOUT          PBOUT
-#define BLE_CONN_IND_PxBSET         PBBSET
-#define BLE_CONN_IND_PxBCLR         PBBCLR
-#define BLE_CONN_IND_PxBSETCLR      PBBSETCLR
+#define UMU_RSTN_P                  (BIT4)
+#define UMU_RSTN_PxSEL              PB04_SEL
+#define UMU_RSTN_PxADS              PBADS
+#define UMU_RSTN_PxDIR              PBDIR
+#define UMU_RSTN_PxDR               PBDR
+#define UMU_RSTN_PxPU               PBPU
+#define UMU_RSTN_PxOD               PBOD
+#define UMU_RSTN_PxIN               PBIN
+#define UMU_RSTN_PxOUT              PBOUT
+#define UMU_RSTN_PxBSET             PBBSET
+#define UMU_RSTN_PxBCLR             PBBCLR
+#define UMU_RSTN_PxBSETCLR          PBBSETCLR
 
-#define BLE_PWRCTL_P                (BIT4)
-#define BLE_PWRCTL_PxSEL            PB04_SEL
-#define BLE_PWRCTL_PxADS            PBADS												  
-#define BLE_PWRCTL_PxDIR            PBDIR
-#define BLE_PWRCTL_PxDR             PBDR
-#define BLE_PWRCTL_PxPU             PBPU
-#define BLE_PWRCTL_PxOD             PBOD
-#define BLE_PWRCTL_PxIN             PBIN
-#define BLE_PWRCTL_PxOUT            PBOUT
-#define BLE_PWRCTL_PxBSET           PBBSET
-#define BLE_PWRCTL_PxBCLR           PBBCLR
-#define BLE_PWRCTL_PxBSETCLR        PBBSETCLR
-
-#define BLE_RSTN_P                  (BIT0)
-#define BLE_RSTN_PxSEL              PD00_SEL
-#define BLE_RSTN_PxADS              PDADS												  
-#define BLE_RSTN_PxDIR              PDDIR
-#define BLE_RSTN_PxDR               PDDR
-#define BLE_RSTN_PxPU               PDPU
-#define BLE_RSTN_PxOD               PDOD
-#define BLE_RSTN_PxIN               PDIN
-#define BLE_RSTN_PxOUT              PDOUT
-#define BLE_RSTN_PxBSET             PDBSET
-#define BLE_RSTN_PxBCLR             PDBCLR
-#define BLE_RSTN_PxBSETCLR          PDBSETCLR
+//#define BLE_CONN_IND_P              (BIT9)
+//#define BLE_CONN_IND_PxSEL          PB09_SEL
+//#define BLE_CONN_IND_PxADS          PBADS												  
+//#define BLE_CONN_IND_PxDIR          PBDIR
+//#define BLE_CONN_IND_PxDR           PBDR
+//#define BLE_CONN_IND_PxPU           PBPU
+//#define BLE_CONN_IND_PxOD           PBOD
+//#define BLE_CONN_IND_PxIN           PBIN
+//#define BLE_CONN_IND_PxOUT          PBOUT
+//#define BLE_CONN_IND_PxBSET         PBBSET
+//#define BLE_CONN_IND_PxBCLR         PBBCLR
+//#define BLE_CONN_IND_PxBSETCLR      PBBSETCLR
+//
+//#define BLE_PWRCTL_P                (BIT4)
+//#define BLE_PWRCTL_PxSEL            PB04_SEL
+//#define BLE_PWRCTL_PxADS            PBADS												  
+//#define BLE_PWRCTL_PxDIR            PBDIR
+//#define BLE_PWRCTL_PxDR             PBDR
+//#define BLE_PWRCTL_PxPU             PBPU
+//#define BLE_PWRCTL_PxOD             PBOD
+//#define BLE_PWRCTL_PxIN             PBIN
+//#define BLE_PWRCTL_PxOUT            PBOUT
+//#define BLE_PWRCTL_PxBSET           PBBSET
+//#define BLE_PWRCTL_PxBCLR           PBBCLR
+//#define BLE_PWRCTL_PxBSETCLR        PBBSETCLR
+//
+//#define BLE_RSTN_P                  (BIT0)
+//#define BLE_RSTN_PxSEL              PD00_SEL
+//#define BLE_RSTN_PxADS              PDADS												  
+//#define BLE_RSTN_PxDIR              PDDIR
+//#define BLE_RSTN_PxDR               PDDR
+//#define BLE_RSTN_PxPU               PDPU
+//#define BLE_RSTN_PxOD               PDOD
+//#define BLE_RSTN_PxIN               PDIN
+//#define BLE_RSTN_PxOUT              PDOUT
+//#define BLE_RSTN_PxBSET             PDBSET
+//#define BLE_RSTN_PxBCLR             PDBCLR
+//#define BLE_RSTN_PxBSETCLR          PDBSETCLR
 
 //-------------------------
 

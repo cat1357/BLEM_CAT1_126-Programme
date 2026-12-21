@@ -80,6 +80,8 @@ char Cat1ProcessingTime;              //记录模组执行指令时间(秒）。
 #define BLEM_DATA_UP                (31)          /*表端指令应答或透传数据上报*/
 #define SET_PARA_SUCC_UP            (32)          /*参数设置上传*/ 
 
+#define UMU_INFO_ARRAY_UP           (35)
+
 //五: 上传结束帧
 #define END_FRAME_UP                (40)          /*结束帧,上传发起后必须以结束帧结束本次上行,目前的通过结束帧可以获取平台的交互指令*/ 
 

@@ -61,7 +61,8 @@ void Cat1UartRxPrepare(char ackEnter)
 	
 
 	NVIC_ISER |= IRQ_LPUART1;    /* 中断#9 */
-	NVIC_IPR2 |= BITE;           /* IRQ_LPUART1 - 对应优先级1 -  */
+	//NVIC_IPR2 |= BITE;           /* IRQ_LPUART1 - 对应优先级1 -  */
+	NVIC_IPR2 |= BITE + BITF;   /* IRQ_LPUART1 - 对应优先级3 */
 
 	//LPUART1_SCON = LPUART_RCIE + LPUART_B8CONT0/*硬件偶校验*/ + LPUART_REN /*接收/发送*/ + LPUART_SM0 + LPUART_SM1 /*mode3*/ + LPUART_OVER1 /*4采样分频*/ + LPUART_SCLKSEL0 + LPUART_SCLKSEL1 /*RCL*/;   
 	//LPUART1_SCON = LPUART_RCIE + LPUART_REN /*接收/发送*/ + LPUART_SM0 + LPUART_SM1 /*mode3*/ + LPUART_OVER1 /*4采样分频*/ + LPUART_SCLKSEL0 + LPUART_SCLKSEL1 /*RCL*/;   
@@ -408,17 +409,9 @@ void Cat1UartTx_(void)
 	LPUART1_SCON = 0;    
 	LPUART1_SCNT = 0;  
 	
-	__asm("CPSID I");    //用于关闭全局中断，屏蔽所有可屏蔽中断。
-	
-	
+	__asm("CPSID I");    //用于关闭全局中断，屏蔽所有可屏蔽中断。	
 	Cat1UartPortInit();
 	
-	//PERI_CLKEN |= CLK_GPIO;
-	
-	//PA00_SEL = 0x00;                      //普通的IO口	
-	//CAT1_LPUART1_TX_PxBSET |= CAT1_LPUART1_TX_P;    //输出高电平
-	//CAT1_LPUART1_TX_PxDIR &= ~CAT1_LPUART1_TX_P;    //输出
-
 	Cat1UartFlg = CAT1_UART_TX_ING; 	
     Cat1UartOffset = 0;  
 
@@ -587,17 +580,6 @@ void Cat1UartTx_(void)
 			CAT1_LPUART1_TX_PxBSET |= CAT1_LPUART1_TX_P;       //5  
             Cat1UartOffset++;                      //9
 			//
-//			__asm volatile ("NOP");         //n1    
-//		    __asm volatile ("NOP");         //n2
-//			__asm volatile ("NOP");         //n3
-//		    __asm volatile ("NOP");         //n4
-//			__asm volatile ("NOP");         //n5
-//		    __asm volatile ("NOP");         //n6
-//			__asm volatile ("NOP");         //n7
-//		    __asm volatile ("NOP");         //n8
-//			__asm volatile ("NOP");         //n9     
-//			__asm volatile ("NOP");         //n10 
-			
 			_NOP392(); 
 			
         }
@@ -639,6 +621,53 @@ void Cat1UartTxStr_(char* buf)
 
 	Cat1UartTx_();
 }
+
+//void Cat1UartTxStr_(char* str)
+//{
+//	CAT1_LPUART1_TX_PxSEL = CAT1_LPUART1_TX_PxSEL_LPUART1_TXD;
+//	CAT1_LPUART1_TX_PxADS &= ~CAT1_LPUART1_TX_P;    
+//	CAT1_LPUART1_TX_PxDIR &= ~CAT1_LPUART1_TX_P;    //输出
+//	CAT1_LPUART1_TX_PxBSET |= CAT1_LPUART1_TX_P;    //输出高电平
+//	
+//	PERI_CLKEN0 |= CLK_LPUART1;
+//
+//	NVIC_ISER |= IRQ_LPUART1;    /* 中断#9 */
+//	//NVIC_IPR2 |= BITE;           /* IRQ_LPUART1 - 对应优先级1 -  */
+//	NVIC_IPR2 |= BITE + BITF;   /* IRQ_LPUART1 - 对应优先级3 */
+//
+//	//LPUART1_SCON = LPUART_RCIE + LPUART_B8CONT0/*硬件偶校验*/ + LPUART_REN /*接收/发送*/ + LPUART_SM0 + LPUART_SM1 /*mode3*/ + LPUART_OVER1 /*4采样分频*/ + LPUART_SCLKSEL0 + LPUART_SCLKSEL1 /*RCL*/;   
+//	//LPUART1_SCON = LPUART_RCIE + LPUART_REN /*接收/发送*/ + LPUART_SM0 + LPUART_SM1 /*mode3*/ + LPUART_OVER1 /*4采样分频*/ + LPUART_SCLKSEL0 + LPUART_SCLKSEL1 /*RCL*/;   
+//	
+//	//需要奇偶效验选择mode3，不需要选择mode1.
+//	LPUART1_SCON = LPUART_RCIE + LPUART_REN /*接收/发送*/ + LPUART_SM0 /*mode1*/ + LPUART_OVER1 /*4采样分频*/ + LPUART_SCLKSEL0 + LPUART_SCLKSEL1 /*RCL*/;   	
+//	LPUART1_SCNT = 1;             //通过《HC32L130_HC32L136系列用户手册Rev1.5.pdf》P672页公式计算，BaudRate = 9600; Freq = 38400; OVER = 4; 计算得到SCNT = 1
+//
+//	//LPUART1_SCON = LPUART_RCIE + LPUART_REN + LPUART_OVER1 + LPUART_SM0 + LPUART_SM1;   
+//	//LPUART1_SCNT = 104;   //数据从数据手册查找
+//	LPUART1_ICR = 0;
+//	
+//	__asm("CPSIE I");   //用于开启全局中断，使能所有可屏蔽中断。
+//	
+//    char* p;
+//    p = str;
+//	
+//	LPUART1_SBUF = *p;
+//    p++;
+//
+//    while(1)
+//    {
+//        if(LPUART1_ISR & LPUART_TC)
+//        {
+//			LPUART1_ICR &= ~LPUART_TCCF;
+//			
+//            if(*p == '\0')
+//                break;
+//            
+//            LPUART1_SBUF = *p;
+//            p++;
+//        }
+//    }
+//}
 
 /****************************
 Function:    UartTxData 
