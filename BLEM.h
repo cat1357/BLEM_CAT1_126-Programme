@@ -402,7 +402,7 @@ PresInfo Pres;
 #define SET_DISABLED_KEY            (0x0020)          /*禁止按键上报数据，即长按按键启动上报功能失效，设置该标志位的目的，避免触摸按键的不稳定，导致一直上报，也预留阻止用户一直按键手段*/
 #define SET_POWER_LOW_1ST           (0x0040)          /*置位一级低压标志标志,预防性参数，实际应用中，预留灵活调整一级低压报警点位置*/
 //#define SET_LED_ON                (0x0080)          /*置位LED点亮，此处占位，在BLEM_CAT1_021版中使用*/
-#define GET_UMU_ARRAY               (0x0100)          /*置位获取表端的UmuInfo[]*/
+#define GET_UMU_RECORD              (0x0100)          /*置位获取表端的UmuRecord[]*/
 
 //BLE下行指令
 #define MANAGE_CMD                  (0x01)            //管理
@@ -487,16 +487,17 @@ typedef struct
 	char Gainup;                        //增益up
 	char Gaindw;                        //增益dw	
     unsigned short Crc;                 //以上字节crc校验         
-}UmuInfo;
+}UmuRecord;
 
-#define UMU_INFO_LEN                   (38) 
+#define UMU_RECORD_DATA_LEN         (38) 
 
-#define UMU_INFO_ARRAY_LEN             (200)   //允许最大值为250
-UmuInfo Umu[UMU_INFO_ARRAY_LEN];
+#define UMU_RECORD_LEN              (300)   //允许最大值为250
+UmuRecord Umu[UMU_RECORD_LEN];
 
-char UmuCollectOffset;    //超声数据收集偏移
-char UmuUplinkOffset;     //上报超声数据到后台指针偏移
-char UmuUplinkCnt;        //记录数据条数
+
+unsigned short UmuDownlinkOffset;    //超声波数据下发偏移
+unsigned short UmuUplinkOffset;     //上报超声数据到后台指针偏移
+unsigned short UmuUplinkCnt;        //记录数据条数
 char UmuUplinkFlg;        //上报标识，为1表示需要上报数据到后台
 
 //全局变量,临时变量

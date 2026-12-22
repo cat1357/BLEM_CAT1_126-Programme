@@ -943,12 +943,12 @@ void DealwithCtrlBit(void)
 		MainLoopOption |= DO_POWER_LOW_1ST;  
     }
 	
-	if(Pres.CtrlBit & GET_UMU_ARRAY)     //通过指令设置一级低压
+	if(Pres.CtrlBit & GET_UMU_RECORD)     //通过指令设置一级低压
     {		
 		if(UmuUplinkFlg == 0 && (Pres.SystemStatus & USER_USED_F) == 0)
 		{
 			UmuUplinkFlg = 1;   //置1，启动数据上报.
-			UmuUplinkOffset = UmuCollectOffset - 1;
+			UmuUplinkOffset = UmuDownlinkOffset - 1;
 			UmuUplinkCnt = 0;
 		}
     }

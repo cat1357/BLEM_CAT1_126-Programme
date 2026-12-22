@@ -79,7 +79,7 @@ extern void DisOn_close(void);
 extern void DisOn_minus(void);      /*符号“—”*/
 extern void FlickerChrExchangeBatt(void);
 extern void DisUsedChr(void);       /*显示用到的字符*/
-extern void DisUplink(void);
+//extern void DisUplink(void);
 extern void DisChrUplink(void);   
 extern void DisDownlink(void);
 //extern void DisChrBusy(void);
@@ -146,6 +146,7 @@ extern const char UMU_UART_RX_OK;
 extern unsigned short UmuUartOffset;                   //数据的偏移量。
 extern char UmuOutput;
 extern char UmuMode;
+extern char UmuState;
 
 //extern volatile unsigned long UmuTimestamp1;    //时间戳1
 extern volatile unsigned long LPTIM1_OV_CNT;  //记录LPTIM1_CNT溢出次数
@@ -630,7 +631,7 @@ void main (void)
 				//#endif
 				
 				Cat1ReqTimer = MAX_REQ_INTERVAL_SEC;      //上报时间设置为ReqInterval最大可能值,条件许可情况下,即刻上传起始帧.
-				DisUplink(); 
+				//DisUplink(); 
 				if(Cat1Process == POWERED_CLOSED_OR_CAT1_IDLE && Cat1Processing == POWERED_CLOSED_OR_CAT1_IDLE)
 				{
 					Pres.SystemStatus |= CAT1_UPLINKING_F;     //该标志置位期间，要显示增加模式
@@ -902,9 +903,9 @@ void main (void)
                 }
 				else if(Pres.UpLocation == UMU_INFO_ARRAY_UP)   
 				{
-					Umu[UmuUplinkOffset].Crc = CalCrc((char*)&Umu[UmuUplinkOffset].TelegramSeq,UMU_INFO_LEN - 2);
+					Umu[UmuUplinkOffset].Crc = CalCrc((char*)&Umu[UmuUplinkOffset].TelegramSeq,UMU_RECORD_DATA_LEN - 2);
 					Copy(&Pres.BleMac[0], &Buf.Array[0][0], 6);                   
-					Copy((char*)&Umu[UmuUplinkOffset].TelegramSeq, &Buf.Array[0][6], UMU_INFO_LEN);  
+					Copy((char*)&Umu[UmuUplinkOffset].TelegramSeq, &Buf.Array[0][6], UMU_RECORD_DATA_LEN);  
 					UplinkGatewayData(&Buf.Array[0][0], 44, Pres.ClientId);  //6 + 38 = 44 
 				}
                 else
@@ -1058,7 +1059,6 @@ void main (void)
 				Cat1Process = EXE_AT_OPEN;
             }
 			else if(Cat1Processing == EXE_AT_OPEN && strstr(Cat1UartBuf,"OK\r"))
-		    //else if(Cat1Processing == EXE_AT_OPEN)
             {     
                 Cat1UartRxPrepare(1);  //收到"OK\r"后;需要接收紧跟的"+QIOPEN: 0,0" 或"+QIOPEN: 0,563"; 或"+MIPOPEN: 0,0"; 故ackEnter为1，表示下次的接收收到回车即可，可以没有OK或ERROR
             }
@@ -1080,14 +1080,14 @@ void main (void)
             }
 			else if(Cat1Processing == EXE_SEND_DATA && IsSucc_SEND_DATA())    //SEND DATA 发送完数据后，收到后台应答，表示发送成功			
             {   
-				DisDownlink();
+				//DisDownlink();
                 Pres.SystemStatus &= ~CAT1_UPLINKING_F;
 				LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);      
                 Cat1Process = EXE_AT_RD;  
             }
 			else if(Cat1Processing == EXE_SEND_DATA_QUERY && strstr(Cat1UartBuf,"OK\r"))     //发送完数据后，虽未收到后台应答，但发射完成后发起的查询收到OK应答，也认为发送成功
             {   
-				DisDownlink();
+				//DisDownlink();
 				Pres.SystemStatus &= ~CAT1_UPLINKING_F;  
 				LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);    
                 Cat1Process = EXE_AT_RD;  
@@ -1096,7 +1096,6 @@ void main (void)
             {   //收到下行数据。 
 				char length,dataOffset;
 				
-				//_DINT();	
 				__asm("CPSID I");    //用于关闭全局中断，屏蔽所有可屏蔽中断。
 				
 				CollatingQIRD(Cat1UartBuf, &length, &dataOffset);
@@ -1115,9 +1114,9 @@ void main (void)
 					else
 					{
 						UmuUplinkCnt++;
-						if(UmuUplinkCnt < UMU_INFO_ARRAY_LEN)
+						if(UmuUplinkCnt < UMU_RECORD_LEN)
 						{
-							UmuUplinkOffset = (UmuUplinkOffset == 0) ? (UMU_INFO_ARRAY_LEN - 1) : (UmuUplinkOffset - 1);
+							UmuUplinkOffset = (UmuUplinkOffset == 0) ? (UMU_RECORD_LEN - 1) : (UmuUplinkOffset - 1);
 							LeftoverUpTime = DFT_RELINK_TIME;
 					        Cat1Process = EXE_AT_SEND;
 						}	
@@ -1204,60 +1203,69 @@ void main (void)
 						Temp.B[2] &= ~0x80;   
 						Temp.L[0] = 0 - Temp.L[0];  
 					}
-					Umu[UmuCollectOffset].Qusm = Temp.L[0];
+					Umu[UmuDownlinkOffset].Qusm = Temp.L[0];
 					//
 					Temp.B[0] = UmuUartBuf[7];
 					Temp.B[1] = UmuUartBuf[6];
 					Temp.B[2] = UmuUartBuf[5];
 					Temp.B[3] = UmuUartBuf[4];
-					Umu[UmuCollectOffset].Tup = Temp.L[0];
+					Umu[UmuDownlinkOffset].Tup = Temp.L[0];
 					//
 					Temp.B[0] = UmuUartBuf[11];
 					Temp.B[1] = UmuUartBuf[10];
 					Temp.B[2] = UmuUartBuf[9];
 					Temp.B[3] = UmuUartBuf[8];
-					Umu[UmuCollectOffset].Tdown = Temp.L[0];
+					Umu[UmuDownlinkOffset].Tdown = Temp.L[0];
 					//
 					if(UmuOutput == UMU_GAIN_OUTPUT)
 					{   //
-						Umu[UmuCollectOffset].Gainup = UmuUartBuf[12];
-						Umu[UmuCollectOffset].Gaindw = UmuUartBuf[13];
+						Umu[UmuDownlinkOffset].Gainup = UmuUartBuf[12];
+						Umu[UmuDownlinkOffset].Gaindw = UmuUartBuf[13];
 					}
 					else if(UmuOutput == UMU_TEMP_OUTPUT)
 					{   //
 						Temp.B[0] = UmuUartBuf[13];
 						Temp.B[1] = UmuUartBuf[12];
-						Umu[UmuCollectOffset].Temp = Temp.S[0];  
+						Umu[UmuDownlinkOffset].Temp = Temp.S[0];  
 						//
-						Umu[UmuCollectOffset].Gainup = UmuUartBuf[14];
-						Umu[UmuCollectOffset].Gaindw = UmuUartBuf[15];		 
+						Umu[UmuDownlinkOffset].Gainup = UmuUartBuf[14];
+						Umu[UmuDownlinkOffset].Gaindw = UmuUartBuf[15];		 
 					}
 					else if(UmuOutput == UMU_PRESSURE_OUTPUT)
 					{   //
 						Temp.B[0] = UmuUartBuf[13];
 						Temp.B[1] = UmuUartBuf[12];
-						Umu[UmuCollectOffset].Temp = Temp.S[0];
+						Umu[UmuDownlinkOffset].Temp = Temp.S[0];
 						//
-						Umu[UmuCollectOffset].Gainup = UmuUartBuf[14];
-						Umu[UmuCollectOffset].Gaindw = UmuUartBuf[15];	
+						Umu[UmuDownlinkOffset].Gainup = UmuUartBuf[14];
+						Umu[UmuDownlinkOffset].Gaindw = UmuUartBuf[15];	
 						//
 						Temp.B[0] = UmuUartBuf[18];
 						Temp.B[1] = UmuUartBuf[17];
 						Temp.B[2] = UmuUartBuf[16];
 						Temp.B[3] = 0;
-						Umu[UmuCollectOffset].Pressure = Temp.L[0];		
+						Umu[UmuDownlinkOffset].Pressure = Temp.L[0];		
 					}
 					//
-					Umu[UmuCollectOffset].Timestamp = UmuTimestamp();				
-					Umu[UmuCollectOffset].InspectionMode = UmuMode;
-					Umu[UmuCollectOffset].OutputType = UmuOutput;
-					Umu[UmuCollectOffset].State = 0;
+					Umu[UmuDownlinkOffset].Timestamp = UmuTimestamp();				
+					Umu[UmuDownlinkOffset].InspectionMode = UmuMode;
+					Umu[UmuDownlinkOffset].OutputType = UmuOutput;					
+					Umu[UmuDownlinkOffset].State = UmuState;
+					Umu[UmuDownlinkOffset].Reserved = 0;
+
+                    #if DEBUG
+					Umu[UmuDownlinkOffset].Pressure = Pres.Cal.day;
+					Umu[UmuDownlinkOffset].Temp = Pres.Cal.hour;		
+					Umu[UmuDownlinkOffset].Gainup = Pres.Cal.minute;
+					Umu[UmuDownlinkOffset].Gaindw = Pres.Cal.second;
+                    #endif					
+                    //
 					Pres.UmuTelegramSeq++;
-					Umu[UmuCollectOffset].TelegramSeq = Pres.UmuTelegramSeq;
-					UmuCollectOffset++;
-					if(UmuCollectOffset >= UMU_INFO_ARRAY_LEN)
+					Umu[UmuDownlinkOffset].TelegramSeq = Pres.UmuTelegramSeq;
+					UmuDownlinkOffset++;
+					if(UmuDownlinkOffset >= UMU_RECORD_LEN)
 					{   //
-						UmuCollectOffset = 0;
+						UmuDownlinkOffset = 0;
 					}
 				}
 			}

@@ -26,25 +26,27 @@ Output:       no
 Return:       no
 Others:
 ********************************/
-//void MotorPortInit(void)
-//{
-//    /*马达控制端输出低电平*/
-//	MOTOR_OUTPUT1_PxBCLR |= MOTOR_OUTPUT1_P;
-//	MOTOR_OUTPUT2_PxBCLR |= MOTOR_OUTPUT2_P;
-//
-//    MOTOR_OUTPUT1_PxDIR &= ~MOTOR_OUTPUT1_P;
-//    MOTOR_OUTPUT2_PxDIR &= ~MOTOR_OUTPUT2_P;  
-//    
-//    #if MOTOR_ARRIVE_P        //端口使能
-//    MOTOR_ARRIVE_PxDIR |= MOTOR_ARRIVE_P;     //输入
-//	MOTOR_ARRIVE_PxPD |= MOTOR_ARRIVE_P;      //下拉	
-//    #endif
-//    
-//    #if ARRIVE_POWER_P		
-//    ARRIVE_POWER_PxDIR &= ~ARRIVE_POWER_P;    //输出
-//	//ARRIVE_POWER_PxBCLR |= ARRIVE_POWER_P;
-//    #endif  
-//}
+void MotorPortInit(void)
+{
+	MOTOR_OUTPUT1_PxBCLR |= MOTOR_OUTPUT1_P;      //低电平
+	MOTOR_OUTPUT1_PxDIR |= MOTOR_OUTPUT1_P;	      //输入
+	MOTOR_OUTPUT1_PxADS |= MOTOR_OUTPUT1_P;       //模拟端口
+
+	MOTOR_OUTPUT2_PxBCLR |= MOTOR_OUTPUT2_P;
+    MOTOR_OUTPUT2_PxDIR |= MOTOR_OUTPUT2_P;  
+	MOTOR_OUTPUT2_PxADS |= MOTOR_OUTPUT2_P;
+    
+    #if MOTOR_ARRIVE_P        //端口使能
+    MOTOR_ARRIVE_PxDIR |= MOTOR_ARRIVE_P;     //输入
+	MOTOR_ARRIVE_PxADS |= MOTOR_ARRIVE_P;	
+    #endif
+    
+    #if ARRIVE_POWER_P		
+	ARRIVE_POWER_PxBCLR |= ARRIVE_POWER_P;   //低电平
+	ARRIVE_POWER_PxDIR |= ARRIVE_POWER_P;    //输入
+	ARRIVE_POWER_PxADS |= ARRIVE_POWER_P;    //模拟
+    #endif  
+}
 
 /****************************
 Function:     OpenMotor()
@@ -64,6 +66,8 @@ char OpenMotor(unsigned short time, char arriveEmploy)
 {
     unsigned char i;
     char ret = 1;
+	
+	MotorPortInit();
 	
 	#if MOTOR_ARRIVE_P
     char cntV = 0;     //记录电压
@@ -114,17 +118,20 @@ char OpenMotor(unsigned short time, char arriveEmploy)
     }
 	
 	MOTOR_OUTPUT1_PxBCLR |= MOTOR_OUTPUT1_P;
-	MOTOR_OUTPUT1_PxADS |= MOTOR_OUTPUT1_P;
-
-	#if MOTOR_ARRIVE_P	
-	MOTOR_ARRIVE_PxADS |= MOTOR_ARRIVE_P;	
-    #endif
 	
-	#if ARRIVE_POWER_P
-	ARRIVE_POWER_PxBCLR |= ARRIVE_POWER_P;  
-	ARRIVE_POWER_PxADS |= ARRIVE_POWER_P;  //模拟端口	
-    #endif
-
+	//
+	//MOTOR_OUTPUT1_PxADS |= MOTOR_OUTPUT1_P;
+	//
+	//#if MOTOR_ARRIVE_P	
+	//MOTOR_ARRIVE_PxADS |= MOTOR_ARRIVE_P;	
+	//#endif
+	//
+	//#if ARRIVE_POWER_P
+	//ARRIVE_POWER_PxBCLR |= ARRIVE_POWER_P;  
+	//ARRIVE_POWER_PxADS |= ARRIVE_POWER_P;  //模拟端口	
+	//#endif
+	
+	MotorPortInit();
     return ret;    
 }
 /****************************
@@ -141,8 +148,9 @@ Others:
 void CloseMotor(unsigned short time, char arriveEmploy)
 {
     unsigned short i;
-    //MotorPortInit();
-    
+
+	MotorPortInit();
+	//
     #if ARRIVE_POWER_P
 	ARRIVE_POWER_PxADS &= ~ARRIVE_POWER_P;  //数字端口	
 	ARRIVE_POWER_PxDIR &= ~ARRIVE_POWER_P;	//输出	
@@ -173,14 +181,18 @@ void CloseMotor(unsigned short time, char arriveEmploy)
     }
 
 	MOTOR_OUTPUT2_PxBCLR |= MOTOR_OUTPUT2_P;
-	MOTOR_OUTPUT2_PxADS |= MOTOR_OUTPUT2_P;
-
-	#if MOTOR_ARRIVE_P	
-	MOTOR_ARRIVE_PxADS |= MOTOR_ARRIVE_P;	
-    #endif
 	
-	#if ARRIVE_POWER_P
-	ARRIVE_POWER_PxBCLR |= ARRIVE_POWER_P;  
-	ARRIVE_POWER_PxADS |= ARRIVE_POWER_P;  //模拟端口	
-    #endif
+	//
+	//MOTOR_OUTPUT2_PxADS |= MOTOR_OUTPUT2_P;
+	//
+	//#if MOTOR_ARRIVE_P	
+	//MOTOR_ARRIVE_PxADS |= MOTOR_ARRIVE_P;	
+	//#endif
+	//
+	//#if ARRIVE_POWER_P
+	//ARRIVE_POWER_PxBCLR |= ARRIVE_POWER_P;  
+	//ARRIVE_POWER_PxADS |= ARRIVE_POWER_P;  //模拟端口	
+	//#endif
+	
+	MotorPortInit();
 }

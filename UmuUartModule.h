@@ -42,7 +42,13 @@ const char UMU_PRESSURE_OUTPUT  =   (0x03);     //Ñ¹Á¦Êä³ö           |-ºóÒ»ÏîµÄÊ
 const char UMU_NORMAL_OUT_LEN   =   (11 + 3);      
 const char UMU_GAIN_OUT_LEN     =   (13 + 3);       
 const char UMU_TEMP_OUT_LEN     =   (15 + 3);       
-const char UMU_PRESSURE_OUT_LEN =   (18 + 3);     
+const char UMU_PRESSURE_OUT_LEN =   (18 + 3);    
+
+char UmuState;
+#define CAT1_RUNNING_F              (0x01)     
+#define MOTOR_RUNNING_F             (0x02)     
+#define BUZZER_RUNNING_F            (0x04)      
+
 
 volatile unsigned long LPTIM1_OV_CNT;  //¼ÇÂ¼LPTIM1_CNTÒç³ö´ÎÊý
 

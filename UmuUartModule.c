@@ -523,12 +523,21 @@ void LPUART0_IRQHandler(void)
 		switch(UmuUartOffset)
 		{
 		case 1:  //STX: 0x02
-			UmuTimestamp0 = (unsigned short)LPTIM1_CNT;   //收到STX时候采集时间戳
-			UmuTimestamp1 = LPTIM1_OV_CNT;
 			if(UmuUartBuf[0] != 0x02)
 			{   //
 				UmuUartRxPrepare();	
 			}
+			UmuTimestamp0 = (unsigned short)LPTIM1_CNT;   //收到STX时候采集时间戳
+			UmuTimestamp1 = LPTIM1_OV_CNT;
+			UmuState = 0;
+			if(CAT1VCC_CTRL_PxOUT & CAT1VCC_CTRL_P)
+				UmuState |= CAT1_RUNNING_F;
+
+			if((MOTOR_OUTPUT1_PxOUT & MOTOR_OUTPUT1_P) || (MOTOR_OUTPUT2_PxOUT & MOTOR_OUTPUT2_P))
+				UmuState |= MOTOR_RUNNING_F;
+
+			if(BUZZER_PxOUT & BUZZER_P)
+				UmuState |= BUZZER_RUNNING_F;
 			break;
 		case 13:  //normal output ETX
 			if(UmuOutput == UMU_NORMAL_OUTPUT && UmuUartBuf[12] != 0x03)
