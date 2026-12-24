@@ -161,6 +161,7 @@ void UmuUartRxPrepare()
 	
 	NVIC_ISER |= IRQ_LPUART0;    /* 中断#8 */
 	NVIC_IPR2 |= BIT6;           /* IRQ_LPUART0 - 对应优先级1 -  */
+	NVIC_IPR2 &= ~BIT7;          /* IRQ_LPUART0 - 对应优先级1 -  */
 	
 	//NVIC_ISER |= IRQ_LPUART1;    /* 中断#9 */
 	//NVIC_IPR2 |= BITE;           /* IRQ_LPUART1 - 对应优先级1 -  */

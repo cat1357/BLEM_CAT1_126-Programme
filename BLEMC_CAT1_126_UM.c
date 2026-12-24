@@ -415,8 +415,8 @@ void main (void)
 	}
 	
 	NVIC_ISER |= IRQ_LPTIM0_1;     /* 中断#17 */
-	NVIC_IPR4 |= BITE + BITF;      /* IRQ_LPTIM0_1 - 对应优先级3 */	
-	
+	//NVIC_IPR4 |= BITE + BITF;      /* IRQ_LPTIM0_1 - 对应优先级3 */	
+	NVIC_IPR4 &= ~(BITE + BITF);      /* IRQ_LPTIM0_1 - 对应优先级0*/	
 	LPTIM1_CR |= TR;  //开始运行
 	
 	//
@@ -782,62 +782,61 @@ void main (void)
 				Cat1Process = EXE_AT_IPR_;   //改变当前指令为查询波特率指令
 			case EXE_AT_IPR_:  
 				Cat1UartTxStr_("AT+IPR?\r");      //查询波特率 
-                Cat1UartRxPrepare(0);
+                //Cat1UartRxPrepare(0);
                 break;					
             case EXE_AT_IPR:  
                 Cat1Uart115200TxStr_("AT+IPR=9600;&W\r");  //更改波特率并保存             
                 Delayms(300);
                 Cat1UartTxStr_("AT+IPR?\r");      //假设更改成功后，查询波特率                
-                //Cat1UartTxStr_("AT+IPR=115200\r");  //更改波特率
-                Cat1UartRxPrepare(0);
+                //Cat1UartRxPrepare(0);
                 break;
 		    case EXE1_AT_IPR:  
                 Cat1UartTxStr_("AT+IPR=9600;&W\r");  //更改波特率并保存                 
-                Cat1UartRxPrepare(0);
+                //Cat1UartRxPrepare(0);
                 break;				
             case EXE_AT_CGSN:
                 Cat1UartTxStr_("AT+CGSN=1\r");  
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break; 
 			case EXE_ATE0:
                 Cat1UartTxStr_("ATE0\r");  
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;  	
 			case EXE_ATI:
                 Cat1UartTxStr_("ATI\r");  
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;  				
             case EXE_AT_CPIN_:
                 Cat1UartTxStr_("AT+CPIN?\r");  
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;  
             case EXE_AT_CFUN_:
                 Cat1UartTxStr_("AT+CFUN?\r");  
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;  
             case EXE_AT_CIMI:
                 Cat1UartTxStr_("AT+CIMI\r");    //获取IMSI号，（国际移动用户识别码）
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;
             case EXE_AT_CGATT_:
                 Cat1UartTxStr_("AT+CGATT?\r");   
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;
             case EXE_AT_CGPADDR:
                 Cat1UartTxStr_("AT+CGPADDR\r");    
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;				
             case EXE_AT_CEREG_:
                 Cat1UartTxStr_("AT+CEREG?\r");  
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break; 
 			case EXE_AT_CSQ:
                 Cat1UartTxStr_("AT+CSQ\r"); 
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;			
 			case EXE_AT_CCLK_:       //需要在确保信号已经联网的情况下再执行此步，
                 Cat1UartTxStr_("AT+CCLK?\r"); 
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;		
 			case EXE_AT_OPEN: 	
 				if(Pres.Endpoint.ip[0] == 0 && Pres.Endpoint.ip[1] == 0 && Pres.Endpoint.ip[2] == 0 && Pres.Endpoint.ip[3] == 0)   //new endpoint 未设置，直接采用def endpoint 
@@ -863,11 +862,11 @@ void main (void)
 					}
 				}
 
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;  
 			case EXE_AT_STATE_:	
 				UartTx_AT_STATE_();
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;                 
             case EXE_AT_SEND:  
 				if(Pres.UpLocation == BLEM_DATA_UP || Pres.UpLocation == ADV_DATA_UP)
@@ -882,7 +881,7 @@ void main (void)
 				{
 					UartTx_AT_SEND(16);					
 				}
-                Cat1UartRxPrepare(0);    //收到“>” 符号则发送数据
+                //Cat1UartRxPrepare(0);    //收到“>” 符号则发送数据
                 break;  
 		    case EXE_SEND_DATA:  
 				Pres.SystemStatus &= ~GET_COULD_RSP_F;                
@@ -912,23 +911,23 @@ void main (void)
                 {
                     UplinkGatewayData(&Buf.Data[0], 0, Pres.ClientId);      //上行数据长度为0,Buf.Data[]仅借用,仅上行UpLocation和ClientId.
                 } 
-                Cat1UartRxPrepare(0);
+                //Cat1UartRxPrepare(0);
 				break;
 		    case EXE_SEND_DATA_QUERY:	
 				UartTx_SEND_DATA_QUERY();
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;
             case EXE_AT_RD:               
 				UartTx_AT_RD();
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break; 
             case EXE_AT_CLOSE:               
 				UartTx_AT_CLOSE();
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break; 
             case EXE_AT_POWD:
 				UartTx_AT_POWD();   
-                Cat1UartRxPrepare(0); 
+                //Cat1UartRxPrepare(0); 
                 break;
             case OFF_PWRKEY_DOWN:
 				CAT1_PWRKEY_PxADS &= ~CAT1_PWRKEY_P;      //数字端口
@@ -1185,89 +1184,89 @@ void main (void)
 			//}
 			//else
 			//{   //
-				char len, bcc;			
-				len = UmuOutputLength();			
-				bcc = CountCheckSum(&UmuUartBuf[0],len - 1);
-				if(bcc != UmuUartBuf[len - 1])
-				{   //校验不正确	
-					__asm volatile ("NOP");         //1
+			char len, bcc;			
+			len = UmuOutputLength();			
+			bcc = CountCheckSum(&UmuUartBuf[0],len - 1);
+			if(bcc != UmuUartBuf[len - 1])
+			{   //校验不正确	
+				__asm volatile ("NOP");         //1
+			}
+			else
+			{   //				
+				Temp.B[0] = UmuUartBuf[3];
+				Temp.B[1] = UmuUartBuf[2];
+				Temp.B[2] = UmuUartBuf[1];
+				Temp.B[3] = 0;
+				if((Temp.B[2] & 0x80) == 0x80)  
+				{   //数据为 -
+					Temp.B[2] &= ~0x80;   
+					Temp.L[0] = 0 - Temp.L[0];  
 				}
-				else
-				{   //				
-					Temp.B[0] = UmuUartBuf[3];
-					Temp.B[1] = UmuUartBuf[2];
-					Temp.B[2] = UmuUartBuf[1];
+				Umu[UmuDownlinkOffset].Qusm = Temp.L[0];
+				//
+				Temp.B[0] = UmuUartBuf[7];
+				Temp.B[1] = UmuUartBuf[6];
+				Temp.B[2] = UmuUartBuf[5];
+				Temp.B[3] = UmuUartBuf[4];
+				Umu[UmuDownlinkOffset].Tup = Temp.L[0];
+				//
+				Temp.B[0] = UmuUartBuf[11];
+				Temp.B[1] = UmuUartBuf[10];
+				Temp.B[2] = UmuUartBuf[9];
+				Temp.B[3] = UmuUartBuf[8];
+				Umu[UmuDownlinkOffset].Tdown = Temp.L[0];
+				//
+				if(UmuOutput == UMU_GAIN_OUTPUT)
+				{   //
+					Umu[UmuDownlinkOffset].Gainup = UmuUartBuf[12];
+					Umu[UmuDownlinkOffset].Gaindw = UmuUartBuf[13];
+				}
+				else if(UmuOutput == UMU_TEMP_OUTPUT)
+				{   //
+					Temp.B[0] = UmuUartBuf[13];
+					Temp.B[1] = UmuUartBuf[12];
+					Umu[UmuDownlinkOffset].Temp = Temp.S[0];  
+					//
+					Umu[UmuDownlinkOffset].Gainup = UmuUartBuf[14];
+					Umu[UmuDownlinkOffset].Gaindw = UmuUartBuf[15];		 
+				}
+				else if(UmuOutput == UMU_PRESSURE_OUTPUT)
+				{   //
+					Temp.B[0] = UmuUartBuf[13];
+					Temp.B[1] = UmuUartBuf[12];
+					Umu[UmuDownlinkOffset].Temp = Temp.S[0];
+					//
+					Umu[UmuDownlinkOffset].Gainup = UmuUartBuf[14];
+					Umu[UmuDownlinkOffset].Gaindw = UmuUartBuf[15];	
+					//
+					Temp.B[0] = UmuUartBuf[18];
+					Temp.B[1] = UmuUartBuf[17];
+					Temp.B[2] = UmuUartBuf[16];
 					Temp.B[3] = 0;
-					if((Temp.B[2] & 0x80) == 0x80)  
-					{   //数据为 -
-						Temp.B[2] &= ~0x80;   
-						Temp.L[0] = 0 - Temp.L[0];  
-					}
-					Umu[UmuDownlinkOffset].Qusm = Temp.L[0];
-					//
-					Temp.B[0] = UmuUartBuf[7];
-					Temp.B[1] = UmuUartBuf[6];
-					Temp.B[2] = UmuUartBuf[5];
-					Temp.B[3] = UmuUartBuf[4];
-					Umu[UmuDownlinkOffset].Tup = Temp.L[0];
-					//
-					Temp.B[0] = UmuUartBuf[11];
-					Temp.B[1] = UmuUartBuf[10];
-					Temp.B[2] = UmuUartBuf[9];
-					Temp.B[3] = UmuUartBuf[8];
-					Umu[UmuDownlinkOffset].Tdown = Temp.L[0];
-					//
-					if(UmuOutput == UMU_GAIN_OUTPUT)
-					{   //
-						Umu[UmuDownlinkOffset].Gainup = UmuUartBuf[12];
-						Umu[UmuDownlinkOffset].Gaindw = UmuUartBuf[13];
-					}
-					else if(UmuOutput == UMU_TEMP_OUTPUT)
-					{   //
-						Temp.B[0] = UmuUartBuf[13];
-						Temp.B[1] = UmuUartBuf[12];
-						Umu[UmuDownlinkOffset].Temp = Temp.S[0];  
-						//
-						Umu[UmuDownlinkOffset].Gainup = UmuUartBuf[14];
-						Umu[UmuDownlinkOffset].Gaindw = UmuUartBuf[15];		 
-					}
-					else if(UmuOutput == UMU_PRESSURE_OUTPUT)
-					{   //
-						Temp.B[0] = UmuUartBuf[13];
-						Temp.B[1] = UmuUartBuf[12];
-						Umu[UmuDownlinkOffset].Temp = Temp.S[0];
-						//
-						Umu[UmuDownlinkOffset].Gainup = UmuUartBuf[14];
-						Umu[UmuDownlinkOffset].Gaindw = UmuUartBuf[15];	
-						//
-						Temp.B[0] = UmuUartBuf[18];
-						Temp.B[1] = UmuUartBuf[17];
-						Temp.B[2] = UmuUartBuf[16];
-						Temp.B[3] = 0;
-						Umu[UmuDownlinkOffset].Pressure = Temp.L[0];		
-					}
-					//
-					Umu[UmuDownlinkOffset].Timestamp = UmuTimestamp();				
-					Umu[UmuDownlinkOffset].InspectionMode = UmuMode;
-					Umu[UmuDownlinkOffset].OutputType = UmuOutput;					
-					Umu[UmuDownlinkOffset].State = UmuState;
-					Umu[UmuDownlinkOffset].Reserved = 0;
-
-                    #if DEBUG
-					Umu[UmuDownlinkOffset].Pressure = Pres.Cal.day;
-					Umu[UmuDownlinkOffset].Temp = Pres.Cal.hour;		
-					Umu[UmuDownlinkOffset].Gainup = Pres.Cal.minute;
-					Umu[UmuDownlinkOffset].Gaindw = Pres.Cal.second;
-                    #endif					
-                    //
-					Pres.UmuTelegramSeq++;
-					Umu[UmuDownlinkOffset].TelegramSeq = Pres.UmuTelegramSeq;
-					UmuDownlinkOffset++;
-					if(UmuDownlinkOffset >= UMU_RECORD_LEN)
-					{   //
-						UmuDownlinkOffset = 0;
-					}
+					Umu[UmuDownlinkOffset].Pressure = Temp.L[0];		
 				}
+				//
+				Umu[UmuDownlinkOffset].Timestamp = UmuTimestamp();				
+				Umu[UmuDownlinkOffset].InspectionMode = UmuMode;
+				Umu[UmuDownlinkOffset].OutputType = UmuOutput;					
+				Umu[UmuDownlinkOffset].State = UmuState;
+				Umu[UmuDownlinkOffset].Reserved = 0;
+
+				#if DEBUG
+				Umu[UmuDownlinkOffset].Pressure = Pres.Cal.day;
+				Umu[UmuDownlinkOffset].Temp = Pres.Cal.hour;		
+				Umu[UmuDownlinkOffset].Gainup = Pres.Cal.minute;
+				Umu[UmuDownlinkOffset].Gaindw = Pres.Cal.second;
+				#endif					
+				//
+				Pres.UmuTelegramSeq++;
+				Umu[UmuDownlinkOffset].TelegramSeq = Pres.UmuTelegramSeq;
+				UmuDownlinkOffset++;
+				if(UmuDownlinkOffset >= UMU_RECORD_LEN)
+				{   //
+					UmuDownlinkOffset = 0;
+				}
+			}
 			//}
 			//
             UmuUartTxHex(0x06);    //收集完数据第一时间ACK应答   			
@@ -2397,8 +2396,9 @@ void LPTIM0_1_IRQHandler(void)
 						}
 						else
 						{
-							Cat1Processed = Cat1Processing;  
-							Pres.Cat1ProcessedHist = Cat1Processed;   
+							//Cat1Processed = Cat1Processing;  
+							//Pres.Cat1ProcessedHist = Cat1Processed;   
+							Pres.Cat1ProcessedHist = POWERED_CLOSED_OR_CAT1_IDLE;    //EXE_AT_RD指令会一直查询，不是都是数据上报，云端应答
 							Cat1Process = EXE_AT_POWD; 
 							
 							//本次上报无云端应答
