@@ -527,6 +527,7 @@ void LPUART0_IRQHandler(void)
 			{   //
 				UmuUartRxPrepare();	
 			}
+	        __asm("CPSID I");    //用于关闭全局中断
 			UmuTimestamp0 = (unsigned short)LPTIM1_CNT;   //收到STX时候采集时间戳
 			UmuTimestamp1 = LPTIM1_OV_CNT;
 			UmuState = 0;
@@ -538,6 +539,7 @@ void LPUART0_IRQHandler(void)
 
 			if(BUZZER_PxOUT & BUZZER_P)
 				UmuState |= BUZZER_RUNNING_F;
+			__asm("CPSIE I");   //用于开启全局中断
 			break;
 		case 13:  //normal output ETX
 			if(UmuOutput == UMU_NORMAL_OUTPUT && UmuUartBuf[12] != 0x03)

@@ -1178,13 +1178,13 @@ void main (void)
 		
 		if(UmuUartFlg == UMU_UART_RX_OK) 
 		{
-			if(UmuUplinkFlg)
-			{   //
+			//if(UmuUplinkFlg)
+			//{   //
 				//Umu数组上报期间，不更新数据
 				//
-			}
-			else
-			{   //
+			//}
+			//else
+			//{   //
 				char len, bcc;			
 				len = UmuOutputLength();			
 				bcc = CountCheckSum(&UmuUartBuf[0],len - 1);
@@ -1268,7 +1268,7 @@ void main (void)
 						UmuDownlinkOffset = 0;
 					}
 				}
-			}
+			//}
 			//
             UmuUartTxHex(0x06);    //收集完数据第一时间ACK应答   			
 			UmuUartRxPrepare();			

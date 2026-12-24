@@ -948,8 +948,8 @@ void DealwithCtrlBit(void)
 		if(UmuUplinkFlg == 0 && (Pres.SystemStatus & USER_USED_F) == 0)
 		{
 			UmuUplinkFlg = 1;   //置1，启动数据上报.
-			UmuUplinkOffset = UmuDownlinkOffset - 1;
 			UmuUplinkCnt = 0;
+			UmuUplinkOffset = (UmuDownlinkOffset == 0) ? UMU_RECORD_LEN - 1 : UmuDownlinkOffset - 1;
 		}
     }
 }
