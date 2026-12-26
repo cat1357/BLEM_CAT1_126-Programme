@@ -23,6 +23,8 @@ void ClrFlashSeg(unsigned long FlashAdd)
 	//（FLASH_CR.BUSY 变为0）。
 	//操作步骤
 	
+	__asm("CPSID I");    //关中断
+	
 	while(1)
 	{
 		//步骤1. 向FLASH_BYPASS 寄存器依次写入0x5A5A、0xA5A5，使能寄存器改写。
@@ -67,6 +69,8 @@ void ClrFlashSeg(unsigned long FlashAdd)
 	}	
 	
 	//步骤9. 如需擦除其它Sector，重复步骤4~步骤8。
+	
+	__asm("CPSIE I");   //开中断
 }
 
 
@@ -100,6 +104,8 @@ Others:
 void WriteFlash(char *ram_add, char *flash_add, short length)
 {
 	short i;
+	
+	__asm("CPSID I");    //关中断
 
 	//Byte 写操作步骤如下： 
 	while(1)
@@ -150,4 +156,6 @@ void WriteFlash(char *ram_add, char *flash_add, short length)
 		flash_add++;
         ram_add++;  			
     }
+	
+	__asm("CPSIE I");   //开中断
 } 

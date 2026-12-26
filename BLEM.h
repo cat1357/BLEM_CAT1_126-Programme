@@ -233,7 +233,7 @@ NBÄ£×éµÄBLEM_302ºÍBLEM_862,ÒÔ¼°CAT1Ä£×éµÄBLEM_CAT1_415³ÌÐò£¬FalseStatusµÄµÍ4bit¶
 
 /*Pres.SystemStatus*/
 #define KEY_PRESSING_F              (0x0001)          /*°´¼ü´¦ÓÚ±»°´ÏÂ×´Ì¬*/
-#define CAT1_UPLINKING_F            (0x0002)          /*CAT1Ä£×éÉÏ±¨ÖÐ£¬°´¼üÊ±Èç¹ûÄ£×éÊÇÐÝÃß×´Ì¬£¬ÔòÖÃÎ»£¬ÉÏ±¨Íê³É£¨ÊÕÓ¦´ð½áÊø£©*/
+#define CAT1_UPLINKING_F_x          (0x0002)          /*CAT1Ä£×éÉÏ±¨ÖÐ£¬°´¼üÊ±Èç¹ûÄ£×éÊÇÐÝÃß×´Ì¬£¬ÔòÖÃÎ»£¬ÉÏ±¨Íê³É£¨ÊÕÓ¦´ð½áÊø£©*/
 #define VOLUME_SNSR_SIGN_F          (0x0004)          /*°ë¸öÂö³å*/
 #define USER_USED_F                 (0x0008)          /*ÓÃ»§Ê¹ÓÃ±êÖ¾*/ 
 //#define UPLINK_UMU_ARRAY_F          (0x0010)

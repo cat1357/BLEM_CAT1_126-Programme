@@ -976,7 +976,6 @@ void ImportBleDownToPres(void)
 		
 		//OptionalFunc中的相关选项调整（比如干簧管坏关阀）可能导致阀门发生变化，这里添加二级管理，确保不会因为指令导致阀门自动开启
 		ManagePresFalseStatus(2);  
-
         Pres.DownlinkTime = (BleDown.DownlinkTime == 0xffff) ? 0 : BleDown.DownlinkTime;        
         DealwithCtrlBit();                       //如果是初始化，Pres.DownlinkTime也要被初始化
         Pres.UpExplain = (Pres.CtrlBit & INIT_PRES_INFO) ? INIT_PRES_UPLINK : OPERATION_EXECUTED_SUCC;   
@@ -1333,10 +1332,10 @@ void LCDis(char info,char sec)
 
     DisTimer = sec;
 	   
-	if(Pres.SystemStatus & CAT1_UPLINKING_F)   //上报LCD动态显示的时候，单屏显示1秒左右，便于很快切换到增强显示界面
-	{
-		DisTimer /= 3;
-	}
+	//if(Pres.SystemStatus & CAT1_UPLINKING_F)   //上报LCD动态显示的时候，单屏显示1秒左右，便于很快切换到增强显示界面
+	//{
+	//	DisTimer /= 3;
+	//}
 }
 
 /****************************

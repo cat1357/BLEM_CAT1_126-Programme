@@ -949,15 +949,6 @@ void DisUplink(void)   //示意数据上传。
 {
     DisplayInit();
 	
-//	DisLCD_SEG_g_r6;
-//    Delayms(200);
-//    DisLCD_SEG_g_r5;
-//    Delayms(200);
-//    DisLCD_SEG_g_r4;
-//    Delayms(200);
-//    DisLCD_SEG_g_r3;
-//    Delayms(200);
-	
 	DisLCD_SEG_g_r6;
     Delayms(125);
     DisLCD_SEG_g_r5;
@@ -977,8 +968,7 @@ void DisChrUplink(void)
 	//#define DisLCD_SEG_g_r3        LCD_RAM1 |= SEG_mg     //右边第3个数字显示SEG_g
 	if((LCD_RAM3 & SEG_rg) && (LCD_RAM2 & SEG_mg) && (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_mg))
 	{
-		DisplayInit();
-		//DisLCD_SEG_g_r6;		
+		DisplayInit();	
 	}
 	else if((LCD_RAM3 & SEG_rg) && (LCD_RAM2 & SEG_mg) && (LCD_RAM2 & SEG_rg))
 	{
@@ -1006,71 +996,6 @@ void DisChrUplink(void)
 		DisplayInit();
 		DisLCD_SEG_g_r6;		
 	}
-	
-	
-	//if((LCD_RAM3 & SEG_rg) && (LCD_RAM2 & SEG_mg) && (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_mg))
-	//{
-	//	DisplayInit();
-	//	DisLCD_SEG_g_r6;		
-	//}
-	//else if((LCD_RAM3 & SEG_rg) && (LCD_RAM2 & SEG_mg) && (LCD_RAM2 & SEG_rg))
-	//{
-	//	DisplayInit();
-	//	DisLCD_SEG_g_r6;
-	//	DisLCD_SEG_g_r5;
-	//	DisLCD_SEG_g_r4;
-	//	DisLCD_SEG_g_r3;
-	//}
-	//else if((LCD_RAM3 & SEG_rg) && (LCD_RAM2 & SEG_mg))
-	//{
-	//	DisplayInit();
-	//	DisLCD_SEG_g_r6;
-	//	DisLCD_SEG_g_r5;
-	//	DisLCD_SEG_g_r4;
-	//}
-	//else if(LCD_RAM3 & SEG_rg)
-	//{
-	//	DisplayInit();
-	//	DisLCD_SEG_g_r6;
-	//	DisLCD_SEG_g_r5;
-	//}
-	//else
-	//{
-	//	DisplayInit();
-	//	DisLCD_SEG_g_r6;		
-	//}
-	
-	
-	
-//	if(LCD_RAM1 & SEG_mg)
-//	{
-//		DisplayInit();
-//		DisLCD_SEG_g_r6;		
-//	}
-//	else if(LCD_RAM3 & SEG_rg)
-//	{
-//		DisplayInit();
-//		DisLCD_SEG_g_r5;
-//	}
-//	else if(LCD_RAM2 & SEG_mg)
-//	{
-//		DisplayInit();
-//		DisLCD_SEG_g_r4;
-//	}
-//	else if(LCD_RAM2 & SEG_rg)
-//	{
-//		DisplayInit();
-//		DisLCD_SEG_g_r3;
-//	}
-//	else
-//	{
-//		DisplayInit();
-//		DisLCD_SEG_g_r6;		
-//	}
-	
-	
-	
-	
     #endif
 
     #if LCD_785178 | LCD_391b	
@@ -1080,8 +1005,7 @@ void DisChrUplink(void)
 	//#define DisLCD_SEG_g_r3        LCD_RAM1 |= SEG_rg     //右边第3个数字显示SEG_g	
 	if((LCD_RAM2 & SEG_lg) && (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_lg) && (LCD_RAM1 & SEG_rg))
 	{
-		DisplayInit();
-		DisLCD_SEG_g_r6;		
+		DisplayInit();		
 	}
 	else if((LCD_RAM2 & SEG_lg) && (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_lg))
 	{
@@ -1116,15 +1040,6 @@ void DisDownlink(void)   //示意数据下发，接输到应答
 {
     DisplayInit();
 
-//    DisLCD_SEG_g_r3;
-//    Delayms(200);
-//	DisLCD_SEG_g_r4;
-//    Delayms(200);
-//	DisLCD_SEG_g_r5;
-//    Delayms(200);
-//	DisLCD_SEG_g_r6;
-//    Delayms(200);
-	
 	DisLCD_SEG_g_r3;
     Delayms(125);
 	DisLCD_SEG_g_r4;
@@ -1133,6 +1048,96 @@ void DisDownlink(void)   //示意数据下发，接输到应答
     Delayms(125);
 	DisLCD_SEG_g_r6;
     Delayms(125);
+}
+
+
+void DisChrDownlink(void)   
+{
+	#if LCD_T10163A | LCD_784627D
+	//#define DisLCD_SEG_g_r6        LCD_RAM3 |= SEG_rg     //右边第6个数字显示SEG_g
+	//#define DisLCD_SEG_g_r5        LCD_RAM2 |= SEG_mg     //右边第5个数字显示SEG_g
+	//#define DisLCD_SEG_g_r4        LCD_RAM2 |= SEG_rg     //右边第4个数字显示SEG_g
+	//#define DisLCD_SEG_g_r3        LCD_RAM1 |= SEG_mg     //右边第3个数字显示SEG_g
+	if((LCD_RAM3 & SEG_rg) && (LCD_RAM2 & SEG_mg) && (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_mg))
+	{
+		DisplayInit();	
+	}
+	else if(/*(LCD_RAM3 & SEG_rg) && */ (LCD_RAM2 & SEG_mg) && (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_mg))
+	{
+		DisplayInit();
+		DisLCD_SEG_g_r6;
+		DisLCD_SEG_g_r5;
+		DisLCD_SEG_g_r4;
+		DisLCD_SEG_g_r3;
+	}
+	else if(/*(LCD_RAM3 & SEG_rg) && (LCD_RAM2 & SEG_mg) && */ (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_mg))
+	{
+		DisplayInit();
+		//DisLCD_SEG_g_r6;
+		DisLCD_SEG_g_r5;
+		DisLCD_SEG_g_r4;
+		DisLCD_SEG_g_r3;
+	}
+	else if(/*(LCD_RAM3 & SEG_rg) && (LCD_RAM2 & SEG_mg) && (LCD_RAM2 & SEG_rg) && */ (LCD_RAM1 & SEG_mg))
+	{
+		DisplayInit();
+		//DisLCD_SEG_g_r6;
+		//DisLCD_SEG_g_r5;
+		DisLCD_SEG_g_r4;
+		DisLCD_SEG_g_r3;
+	}
+	else
+	{
+		DisplayInit();
+		//DisLCD_SEG_g_r6;
+		//DisLCD_SEG_g_r5;
+		//DisLCD_SEG_g_r4;
+		DisLCD_SEG_g_r3;		
+	}
+    #endif
+
+    #if LCD_785178 | LCD_391b	
+	//#define DisLCD_SEG_g_r6        LCD_RAM2 |= SEG_lg     //右边第6个数字显示SEG_g
+	//#define DisLCD_SEG_g_r5        LCD_RAM2 |= SEG_rg     //右边第5个数字显示SEG_g
+	//#define DisLCD_SEG_g_r4        LCD_RAM1 |= SEG_lg     //右边第4个数字显示SEG_g
+	//#define DisLCD_SEG_g_r3        LCD_RAM1 |= SEG_rg     //右边第3个数字显示SEG_g	
+	if((LCD_RAM2 & SEG_lg) && (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_lg) && (LCD_RAM1 & SEG_rg))
+	{
+		DisplayInit();	
+	}
+	else if(/*(LCD_RAM2 & SEG_lg) && */ (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_lg) && (LCD_RAM1 & SEG_rg))
+	{
+		DisplayInit();
+		DisLCD_SEG_g_r6;
+		DisLCD_SEG_g_r5;
+		DisLCD_SEG_g_r4;
+		DisLCD_SEG_g_r3;
+	}
+	else if(/*(LCD_RAM2 & SEG_lg) && (LCD_RAM2 & SEG_rg) && */ (LCD_RAM1 & SEG_lg) && (LCD_RAM1 & SEG_rg))
+	{
+		DisplayInit();
+		//DisLCD_SEG_g_r6;
+		DisLCD_SEG_g_r5;
+		DisLCD_SEG_g_r4;
+		DisLCD_SEG_g_r3;
+	}
+	else if(/*(LCD_RAM2 & SEG_lg) && (LCD_RAM2 & SEG_rg) && (LCD_RAM1 & SEG_lg) && */ (LCD_RAM1 & SEG_rg))
+	{
+		DisplayInit();
+		//DisLCD_SEG_g_r6;
+		//DisLCD_SEG_g_r5;
+		DisLCD_SEG_g_r4;
+		DisLCD_SEG_g_r3;
+	}
+	else
+	{
+		DisplayInit();
+		//DisLCD_SEG_g_r6;
+		//DisLCD_SEG_g_r5;
+		//DisLCD_SEG_g_r4;
+		DisLCD_SEG_g_r3;		
+	}
+    #endif
 }
 
 /****************************
@@ -1474,6 +1479,38 @@ void DisChrBLE(void)
 
 	//3
 	LCD_RAM1 |= SEG_ra + SEG_rd + SEG_re + SEG_rf + SEG_rg;   //从右往左，第3位，显示E
+    #endif  
+}
+
+/****************************
+Function:  DisChrBLE     
+Description: 显示"bLE"  
+Input:                           
+Output:         
+Return:         
+Others:        
+********************************/
+void DisChrUP(void)
+{
+    DisplayInit();
+	
+	#if LCD_T10163A | LCD_784627D
+    DisLCD_Chr_U_r5;
+    DisLCD_Chr_P_r4;
+    #endif
+	
+	#if LCD_785178 | LCD_391b
+	//5
+	//LCD_RAM2 |= SEG_rc + SEG_rd + SEG_re + SEG_rf + SEG_rg;        //从右往左，第5位，显示b
+	
+	//4
+	/////LCD_RAM1 |= SEG_ld + SEG_le + SEG_lf;   //从右往左，第4位，显示L
+
+	//3
+	//LCD_RAM1 |= SEG_ra + SEG_rd + SEG_re + SEG_rf + SEG_rg;   //从右往左，第3位，显示E
+	DisLCD_Chr_U_r5;
+    DisLCD_Chr_P_r4;
+	
     #endif  
 }
 

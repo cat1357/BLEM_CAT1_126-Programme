@@ -171,6 +171,9 @@ const long DigMiddle[10] = {CHR_M_0,
 #define DisLCD_Chr_L_r5        LCD_RAM2 |= SEG_md + SEG_me + SEG_mf     
 #define DisLCD_Chr_E_r4        LCD_RAM1 |= SEG_la; LCD_RAM2 |= SEG_rd + SEG_re + SEG_rf + SEG_rg
 
+#define DisLCD_Chr_u_r5        LCD_RAM2 |= SEG_mc + SEG_md + SEG_me     
+#define DisLCD_Chr_P_r4        LCD_RAM1 |= SEG_la + SEG_lb; LCD_RAM2 |= SEG_re + SEG_rf + SEG_rg
+
 #endif   /* #if LCD_T10163A */
 
 
@@ -330,6 +333,9 @@ const long DigMiddle[10] = {CHR_M_0,
 #define DisLCD_Chr_L_r5        LCD_RAM2 |= SEG_md + SEG_me + SEG_mf     
 #define DisLCD_Chr_E_r4        LCD_RAM1 |= SEG_la; LCD_RAM2 |= SEG_rd + SEG_re + SEG_rf + SEG_rg
 
+#define DisLCD_Chr_u_r5        LCD_RAM2 |= SEG_mc + SEG_md + SEG_me     
+#define DisLCD_Chr_P_r4        LCD_RAM1 |= SEG_la + SEG_lb; LCD_RAM2 |= SEG_re + SEG_rf + SEG_rg
+
 #endif   /* #if LCD_784627D */
 
 
@@ -464,8 +470,12 @@ const long DigLeft[10]  = {CHR_L_0,
 #define DisLCD_Chr_b_r6        LCD_RAM2 |= SEG_lc + SEG_ld + SEG_le + SEG_lf + SEG_lg 
 #define DisLCD_Chr_S_r4        LCD_RAM1 |= SEG_la + SEG_lc + SEG_ld + SEG_lf + SEG_lg
 #define DisLCD_Chr_y_r3        LCD_RAM1 |= SEG_rb + SEG_rc + SEG_rd + SEG_rf + SEG_rg
+
 #define DisLCD_Chr_L_r5        LCD_RAM2 |= SEG_rd + SEG_re + SEG_rf     
 #define DisLCD_Chr_E_r4        LCD_RAM1 |= SEG_la + SEG_ld + SEG_le + SEG_lf + SEG_lg
+
+#define DisLCD_Chr_u_r5        LCD_RAM2 |= SEG_rc + SEG_rd + SEG_re     
+#define DisLCD_Chr_P_r4        LCD_RAM1 |= SEG_la + SEG_lb + SEG_le + SEG_lf + SEG_lg
 
 #endif   /* #if LCD_785178 */
 

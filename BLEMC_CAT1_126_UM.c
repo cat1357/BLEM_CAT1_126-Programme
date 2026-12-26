@@ -67,6 +67,8 @@ extern void DisOn_open(void);
 //extern void DisOn_rssi_middle(void);
 //extern void DisOn_rssi_high(void);
 
+extern void DisChrUP(void);
+
 extern void DisOn_dot2(void);
 extern void DisOn_dot1(void);
 extern void DisOn_m3(void);
@@ -80,8 +82,9 @@ extern void DisOn_minus(void);      /*符号“—”*/
 extern void FlickerChrExchangeBatt(void);
 extern void DisUsedChr(void);       /*显示用到的字符*/
 //extern void DisUplink(void);
-extern void DisChrUplink(void);   
-extern void DisDownlink(void);
+//extern void DisChrUplink(void); 
+//extern void DisChrDownlink(void); 
+//extern void DisDownlink(void);
 //extern void DisChrBusy(void);
 //extern void DisChrLinking(void);
 //extern void DisChrSleep(void);
@@ -256,18 +259,21 @@ void main (void)
 
 		if(Pres.Voltage_ < POWER_ON_VOLT)      
 		{
+			//DisOn_batt();
 			cnt = 0; 
 		}
 		else
 		{
+			//DisOff_batt();
 			cnt++;
 		}
 	
-		if(cnt == 0)
-		{
-			DisBlink_batt();
-		}
-		else if(cnt > 6)          
+		//if(cnt == 0)
+		//{
+		//	DisBlink_batt();
+		//}
+		//else 
+		if(cnt > 6)          
 		{
 			break;
 		}
@@ -389,9 +395,9 @@ void main (void)
 	LPTIM0_CR = MD + TCK_SEL0 + TCK_SEL1 + LPTIM_IE;  //时钟选择RCL，允许中断.
 	while(LPTIM0_CR & WT_FLAG)
 	{		
-		LPTIM0_ARR = 0xFFFF - 38400 + 0x0001;	     //定时时钟周期数为(0XFFFF-ARR+0X0001)  =  1秒	
+		//LPTIM0_ARR = 0xFFFF - 38400 + 0x0001;	     //定时时钟周期数为(0XFFFF-ARR+0X0001)  =  1秒	
 		//LPTIM_ARR = 0xFFFF - 38400 / 2 + 0x0001;   //0.5秒	
-		//LPTIM0_ARR = 0xFFFF - 38400 / 8 + 0x0001;   //0.125秒
+		LPTIM0_ARR = 0xFFFF - 38400 / 8 + 0x0001;   //0.125秒
 		break;		
 	}
 	
@@ -399,8 +405,7 @@ void main (void)
 	NVIC_IPR4 |= BITE + BITF;      /* IRQ_LPTIM0_1 - 对应优先级3 */	
 	
 	LPTIM0_CR |= TR;  //开始运行
-	
-	
+
 	//LPTIM1设置	
 	PERI_CLKEN1 |= CLK_LPTIM1;	
 	//LPTIM1_CR = MD /*自动重装载16位计数器/定时器*/ + TCK_SEL1 /*时钟选择XTL*/ + LPTIM_IE;  //允许中断.
@@ -432,7 +437,7 @@ void main (void)
 	
     while(1)
     {   
-	    __asm("CPSID I");    //用于关闭全局中断，屏蔽所有可屏蔽中断。
+	    //__asm("CPSID I");    //用于关闭全局中断，屏蔽所有可屏蔽中断。
 		
 		if(MainLoopOption & DO_WDT_FEED)
 		{   
@@ -623,24 +628,18 @@ void main (void)
 			}
 			else
 			{
-				//#if (BLE_LPUART0_TX_P | BLE_LPUART1_TX_P)				
-				//if(BleProcess == BLE_IDLE && BleProcessing == BLE_IDLE && BleProcessed != BLE_IDLE)     
-				//{   //存在BLE_MODULE_ERR_F故障，且处于休眠状态，长按要进行一次初始化操作，看能否清故障
-				//	BleProcess = BLE_CMD_RESET; 	
-				//}
-				//#endif
-				
 				Cat1ReqTimer = MAX_REQ_INTERVAL_SEC;      //上报时间设置为ReqInterval最大可能值,条件许可情况下,即刻上传起始帧.
 				//DisUplink(); 
-				if(Cat1Process == POWERED_CLOSED_OR_CAT1_IDLE && Cat1Processing == POWERED_CLOSED_OR_CAT1_IDLE)
-				{
-					Pres.SystemStatus |= CAT1_UPLINKING_F;     //该标志置位期间，要显示增加模式
-					LCDis(VIEW_CHR_UPLINK,PER_VIEW_DIS_SEC);   //如果是从模组关机状态启动的，进入增强显示模式
-				}
-				else
-				{
-				    LCDis(0,PER_VIEW_DIS_SEC);    //显示完上传指示后,刷新(维持)当前的显示. 		
-				}
+				//if(Cat1Process == POWERED_CLOSED_OR_CAT1_IDLE && Cat1Processing == POWERED_CLOSED_OR_CAT1_IDLE)
+				//{
+				//	Pres.SystemStatus |= CAT1_UPLINKING_F;     //该标志置位期间，要显示增加模式
+				//	LCDis(VIEW_CHR_UPLINK,PER_VIEW_DIS_SEC);   //如果是从模组关机状态启动的，进入增强显示模式
+				//}
+				//else
+				//{
+				//	LCDis(0,PER_VIEW_DIS_SEC);    //显示完上传指示后,刷新(维持)当前的显示. 		
+				//}
+				LCDis(VIEW_CHR_UP,PER_VIEW_DIS_SEC);
 			}
         }
 
@@ -949,7 +948,7 @@ void main (void)
                 Pres.UpLocation = COMPLETED_UP;					
 				if(Cat1Processed != POWERED_CLOSED_OR_CAT1_IDLE)	
                 {
-					Pres.SystemStatus &= ~CAT1_UPLINKING_F;
+					//Pres.SystemStatus &= ~CAT1_UPLINKING_F;
                     LCDis(VIEW_MODULE_ERRCODE,PER_VIEW_DIS_SEC);   //如果当前显示VIEW_CHR_UPLINK，要通过此步退出 
                 }
                 break;
@@ -969,6 +968,8 @@ void main (void)
         
         if(Cat1UartFlg == CAT1_UART_RX_OK) 
         {
+			__asm("CPSID I");    //关中断
+			
 			if(Cat1Processing == ON_PWRKEY_DOWN) 	
             {   
                 Cat1Process = ON_PWRKEY_UP;   //在模组开机按键按着的时候，收到信息即认为开机完成，因为不同的模组有不同的开机打印信息，这里不逐一判断。
@@ -1080,23 +1081,22 @@ void main (void)
 			else if(Cat1Processing == EXE_SEND_DATA && IsSucc_SEND_DATA())    //SEND DATA 发送完数据后，收到后台应答，表示发送成功			
             {   
 				//DisDownlink();
-                Pres.SystemStatus &= ~CAT1_UPLINKING_F;
-				LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);      
+                //Pres.SystemStatus &= ~CAT1_UPLINKING_F;
+				//LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);  
+				//LCDis(VIEW_CHR_DOWNLINK,PER_VIEW_DIS_SEC);
                 Cat1Process = EXE_AT_RD;  
             }
 			else if(Cat1Processing == EXE_SEND_DATA_QUERY && strstr(Cat1UartBuf,"OK\r"))     //发送完数据后，虽未收到后台应答，但发射完成后发起的查询收到OK应答，也认为发送成功
             {   
 				//DisDownlink();
-				Pres.SystemStatus &= ~CAT1_UPLINKING_F;  
-				LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);    
+				//Pres.SystemStatus &= ~CAT1_UPLINKING_F;  
+				//LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);  
+				//LCDis(VIEW_CHR_DOWNLINK,PER_VIEW_DIS_SEC);
                 Cat1Process = EXE_AT_RD;  
             }			
             else if((Cat1Processing == EXE_AT_RD) && strstr(Cat1UartBuf,"OK\r"))
-            {   //收到下行数据。 
+            {   //收到下行数据。
 				char length,dataOffset;
-				
-				__asm("CPSID I");    //用于关闭全局中断，屏蔽所有可屏蔽中断。
-				
 				CollatingQIRD(Cat1UartBuf, &length, &dataOffset);
 				if(length == 0)     
 				{   //
@@ -1154,9 +1154,8 @@ void main (void)
 				{
 					Cat1Process = EXE_AT_RD;
 				}
-				
 				//收到应答，或者收到下行数据，都认为Cat1通信正常				
-				Cat1Processed = POWERED_CLOSED_OR_CAT1_IDLE;    
+				Cat1Processed = POWERED_CLOSED_OR_CAT1_IDLE; 
             }           
             else if(Cat1Processing == EXE_AT_CLOSE && IsSucc_AT_CLOSE()) 
             {   
@@ -1173,10 +1172,13 @@ void main (void)
             //    //收到其它的信息,比如"ERROR","AT+MLWEVTIND=3"等,这里不操作,留待RET中重新执行,判断错误信息.
             //    _NOP();
             //}
+			__asm("CPSIE I");   //开中断
         }
 		
 		if(UmuUartFlg == UMU_UART_RX_OK) 
 		{
+			__asm("CPSID I");    //关中断
+			
 			//if(UmuUplinkFlg)
 			//{   //
 				//Umu数组上报期间，不更新数据
@@ -1252,12 +1254,12 @@ void main (void)
 				Umu[UmuDownlinkOffset].State = UmuState;
 				Umu[UmuDownlinkOffset].Reserved = 0;
 
-				#if DEBUG
+				//#if DEBUG
 				Umu[UmuDownlinkOffset].Pressure = Pres.Cal.day;
 				Umu[UmuDownlinkOffset].Temp = Pres.Cal.hour;		
 				Umu[UmuDownlinkOffset].Gainup = Pres.Cal.minute;
 				Umu[UmuDownlinkOffset].Gaindw = Pres.Cal.second;
-				#endif					
+				//#endif					
 				//
 				Pres.UmuTelegramSeq++;
 				Umu[UmuDownlinkOffset].TelegramSeq = Pres.UmuTelegramSeq;
@@ -1270,12 +1272,16 @@ void main (void)
 			//}
 			//
             UmuUartTxHex(0x06);    //收集完数据第一时间ACK应答   			
-			UmuUartRxPrepare();			
+			UmuUartRxPrepare();	
+			
+			__asm("CPSIE I");   //开中断
 		}
 		
 		if(MainLoopOption & DO_OPERATE_CARD)  
         {  
             MainLoopOption &= ~DO_OPERATE_CARD;
+			
+			__asm("CPSID I");    //关中断
              
 			#if OPERATE_CARD_P
             if(Pres.FalseStatus & POWER_LOW_2ND_F)
@@ -1871,6 +1877,8 @@ void main (void)
                 SLE4442_port_init();
             }
             #endif
+			
+			__asm("CPSIE I");   //开中断
 		} 
 		
 		if(MainLoopOption & DO_REFESH_DISPLAY)
@@ -2044,9 +2052,19 @@ void main (void)
                     DisOn_false();	  
                 break;
                 }		
-			case VIEW_CHR_UPLINK:
+			//case VIEW_CHR_UPLINK:
+            //    {
+            //    DisChrUplink();
+            //    break;
+            //    }
+			//case VIEW_CHR_DOWNLINK:
+            //    {
+            //    DisChrDownlink();
+            //    break;
+            //    }	
+			case VIEW_CHR_UP:
                 {
-                DisChrUplink();
+                DisChrUP();
                 break;
                 }
 		    case VIEW_BLE_LINK:
@@ -2189,7 +2207,7 @@ void main (void)
             #endif
         }
 		
-		__asm("CPSIE I");   //需要开中断,否则进不了RTC
+		__asm("CPSIE I");   //开中断
 
         if(MainLoopOption == 0 && Cat1Process == POWERED_CLOSED_OR_CAT1_IDLE && BleProcess == BLE_IDLE)   
         {
@@ -2213,28 +2231,39 @@ void main (void)
 ///////////////////////////////
 void LPTIM0_1_IRQHandler(void)
 {
+	//LPTIM1每2秒中断
 	if(LPTIM1_IFR & IFR_OV)
 	{
 		LPTIM1_ICLR &= ~ICLR_OV;   //中断标志清除
 		LPTIM1_OV_CNT++;
 	}
 
-	//LPTIM0每秒中断
+	//LPTIM0每0.125秒中断
 	if(LPTIM0_IFR & IFR_OV)
 	{   //	
 		LPTIM0_ICLR &= ~ICLR_OV;   //中断标志清除
 		
-		/*WDT Feed*/ 
-		#if !DEBUG
-		WDTFeedCnt++;
-		if(WDTFeedCnt >= WDT_FEED_INTERVAL)
-		{
-			MainLoopOption |= DO_WDT_FEED;			
-		}
-		#endif
-		
-		RunCalendar(&Pres.Cal.year); 
-		
+		//if(DisView == VIEW_CHR_UPLINK)
+		//{
+		//	LCDis(VIEW_CHR_UPLINK,PER_VIEW_DIS_SEC);			
+		//}
+		//
+		//if(DisView == VIEW_CHR_DOWNLINK)
+		//{
+		//	static char downtime = 0;
+		//	
+		//	if(downtime < 4)
+		//	{
+		//		downtime++;
+		//		LCDis(VIEW_CHR_DOWNLINK,PER_VIEW_DIS_SEC);
+		//	}
+		//	else
+		//	{
+		//		 downtime = 0;
+		//		LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);
+		//	}
+		//}
+
 		//按键处理
 		static char pressCnt = 0;           /*记录按键按下时间,用于判断长按,短按*/
 		if((Pres.SystemStatus & KEY_PRESSING_F) == 0)
@@ -2252,7 +2281,7 @@ void LPTIM0_1_IRQHandler(void)
 			else
 			{   //电平为低,按键还按着.
 				pressCnt++;                
-				if(pressCnt > 2)     //bt为0.125秒中断,24为长按3秒.
+				if(pressCnt > 24)     //bt为0.125秒中断,24为长按3秒.
 				{
 					Pres.SystemStatus &= ~KEY_PRESSING_F;
 					MainLoopOption |= DO_KEY_LONG_PRESS;        
@@ -2260,526 +2289,556 @@ void LPTIM0_1_IRQHandler(void)
 			}      
 		}
 		
-		if(DisView == VIEW_CHR_UPLINK)
-		{
-			LCDis(VIEW_CHR_UPLINK,PER_VIEW_DIS_SEC);			
-		}
-
-		if(Cat1Process == POWERED_CLOSED_OR_CAT1_IDLE && Cat1Processing != POWERED_CLOSED_OR_CAT1_IDLE)    
-		{   //指令执行中
-			char second;            
-			Cat1ProcessingTime++;        
-			second = Cat1ProcessingTime;  
-
-			if(Cat1Processing == EXE_SEND_DATA)
-			{   //                    
-				second %= SEND_INTERVAL;     
-			}               
-			else
-			{
-				second %= THE_REST_INTERVAL;     
-			}    
-
-			if(second == 0)
-			{
-				Cat1Process = Cat1Processing;  
-			}
+		static char rtcCnt = 0;   
+        rtcCnt++;     
+	    if(rtcCnt > 7)    //RTC每1/8秒进1次中断.必须为每秒进入处理,内部运行软时钟和计数reqInterval.	
+        {   //
+            rtcCnt = 0;   //每秒钟处理数据.
 			
-			switch(Cat1Processing)
-			{ 
-			case POWERED_OPEN:
-				if(Cat1ProcessingTime >= 2)     //供电后2秒，去开机 《Lierda_NT26-KCN%20B系列硬件设计手册_Rev1.8.pdf》：在拉低PWRKEY引脚之前，需保证VBAT电压稳定，建议从VBAT上电到拉低PWRKEY引脚之间的时间间隔不少于30ms
-				{   //
-					Cat1Process = ON_PWRKEY_DOWN;  //去按下开机按键
-				}    
-				break;  
-			case ON_PWRKEY_DOWN:
-				if(Cat1ProcessingTime >= 5)         //《Lierda NT26-FCN&NT26-KCN系列模组_Q兼容指令_TCPIP应用指导_Rev1.0》：建议开机流程：PWRKEY拉低2’s后再拉高
-				{   //                              //《BJHH?HM609A系列_TCP(IP)应用指导_V1.0(1).pdf》：建议开机流程：PWRKEY拉低2’s后再拉高
-					Cat1Process = ON_PWRKEY_UP;     //《硬件兼容性手册_ML307系列适用_V3.4.0.pdf》，将PWR_ON/OFF引脚拉低2s ~ 3.5s
-				}                                   // 综合考虑，这里选择 >= 5
-				break;              
-			case EXE_AT_IPR_:
-				if(Cat1ProcessingTime >= 20)         
-				{   //   			
-					if((Pres.SystemStatus & USER_USED_F) == 0)  //未开户表，考虑是模块首次上电，因串口波特率不匹配，正常会进入到这，然后去改波特率
-					{   
-						Cat1Process =  EXE_AT_IPR;      /*115200 -> 9600*/						
-					}
-					else
-					{   //已开户表，波特率查询错误，应该是模组未能正常开机导致，这里进行重复操作
-						if(LeftoverUpTime > 0)   
-						{   //
-							LeftoverUpTime--;							
-							Cat1Process = POWERED_OPEN;  //直接再次发送.
-						}
-						else
-						{   //重复都未成功，考虑会否开户后更改了模组？以及考虑报故障一致性，去执行更改波特率，如果过串口故障，模组硬件故障等停在更改波特率
-							Cat1Process =  EXE_AT_IPR;      /*115200 -> 9600*/	
-						}						
-					}					
-				}    
-				break;
-			case EXE_AT_IPR:
-			case EXE1_AT_IPR:
-				if(Cat1ProcessingTime >= 15)         
-				{   //
-					Cat1Processed = Cat1Processing;   
-					Pres.Cat1ProcessedHist = Cat1Processed;   
-					Cat1Process = OFF_PWRKEY_DOWN; 
-				}    
-				break;
-			case EXE_AT_CGSN:    
-				if(Cat1ProcessingTime >= 15)         
-				{   //
-					Cat1Processed = Cat1Processing;  
-					Pres.Cat1ProcessedHist = Cat1Processed;   
-					Cat1Process = OFF_PWRKEY_DOWN;   //不能正常接收CGSN，很可能是串口通讯问题，不执行关机指令，直接通过PWRKEY按键关机  
-				}
-				break;				
-			case EXE_ATI:    
-				if(Cat1ProcessingTime >= 15)         
-				{   //
-					Cat1Processed = Cat1Processing;   
-					Pres.Cat1ProcessedHist = Cat1Processed;   
-					Cat1Process = OFF_PWRKEY_DOWN;   //不能识别模组的具体型号，不执行关机指令，直接通过PWRKEY按键关机  
-				}
-				break;	
-			case EXE_AT_CPIN_:  
-			case EXE_AT_CFUN_:       
-				if(Cat1ProcessingTime >= 25)              //AT+CPIN? 最大响应时间为25秒
-				{   //
-					Cat1Processed = Cat1Processing;     
-					Pres.Cat1ProcessedHist = Cat1Processed;   
-					Cat1Process = (Cat1UartRxOk == 1) ? EXE_AT_POWD : OFF_PWRKEY_DOWN;   //串口正常的情况下，指定时间未能收到预期应答，则直接关机，如果是串口通讯问题，复位或关机    
-				}
-				break;          
-			case EXE_AT_CGATT_:    
-			case EXE_AT_CEREG_:
-				if(Cat1ProcessingTime >= 70)               //最大响应时间为70秒
-				{   //
-					Cat1Processed = Cat1Processing;   
-					Pres.Cat1ProcessedHist = Cat1Processed;   
-					Cat1Process = (Cat1UartRxOk == 1) ? EXE_AT_POWD : OFF_PWRKEY_DOWN;   //串口正常的情况下，指定时间未能收到预期应答，则直接关机，如果是串口通讯问题，复位或关机   
-				}
-				break;    
-			case EXE_AT_SEND:
-				if(Cat1ProcessingTime >= THE_REST_INTERVAL - 1)    // EXE_AT_QISEND指令不进行重复操作，因为重复可能把“AT+QISEND=0,xx”当作数据发送了。 
-				{   //
-					Cat1Process = EXE_SEND_DATA;    
-				}                 
-				break; 			
-			case EXE_SEND_DATA:
-				if(Cat1ProcessingTime >= SEND_INTERVAL - 1)       // EXE_SEND_DATA指令不进行重复操作，因为重复可能把下发的数据当作无效指令忽略    
-				{   //                                            
-					Cat1Process = EXE_SEND_DATA_QUERY;      //仿真测试中，容易出现收不到"SEND OK"应答，进入到此处，通过查询指令进行恢复。
-				}    
-				break;	
-			case EXE_SEND_DATA_QUERY:	
-				if(Cat1ProcessingTime >= 25)
-				{   //
-					Cat1Processed = Cat1Processing;   
-					Pres.Cat1ProcessedHist = Cat1Processed;   
-					Cat1Process = (Cat1UartRxOk == 1) ? EXE_AT_POWD : OFF_PWRKEY_DOWN;   //串口正常的情况下，指定时间未能收到预期应答，则直接关机，如果是串口通讯问题，复位或关机 
-				}                 
-				break;
-			case EXE_AT_RD:
-				if(Cat1ProcessingTime >= 15)    
-				{   //数据上报完成.
-					if((Pres.SystemStatus & GET_COULD_RSP_F) == 0)
-					{   //未收到云端应答.
-						//如果此步模组死机了，可以在下步骤的EXE_AT_LIPSEND发现，这里就不考虑对模组进行复位
-						if(LeftoverUpTime > 0)   
-						{   //
-							LeftoverUpTime--;
-							Cat1Process = EXE_AT_SEND;  //直接再次发送.
-						}
-						else
-						{
-							//Cat1Processed = Cat1Processing;  
-							//Pres.Cat1ProcessedHist = Cat1Processed;   
-							Pres.Cat1ProcessedHist = POWERED_CLOSED_OR_CAT1_IDLE;    //EXE_AT_RD指令会一直查询，不是都是数据上报，云端应答
-							Cat1Process = EXE_AT_POWD; 
-							
-							//本次上报无云端应答
-							Pres.NoCouldAckCnt++;
-						}
-					}
-					else
-					{   //收到云端应答，说明数据成功上报。
-						if(Pres.UpLocation == END_FRAME_UP)
-						{
-							Cat1Process = EXE_AT_CLOSE;
-
-							//收到云端应答
-							ClearDetPass();    //最近次的报警器透传数据已经成功上报，则清零，避免重复上报.
-							Pres.NoCouldAckCnt = 0;
-							Pres.Cat1ProcessedHist = POWERED_CLOSED_OR_CAT1_IDLE;    //收到应答，说明故障已经上报给云端，这里要清0
-						}
-						else
-						{
-							Pres.UpLocation = UmuUplinkFlg ? UMU_INFO_ARRAY_UP : END_FRAME_UP;
-							LeftoverUpTime = DFT_RELINK_TIME;
-							Cat1Process = EXE_AT_SEND;
-						}
-					}                                              
-				}  
-				break;
-			case EXE_AT_POWD:
-				if(Cat1ProcessingTime >= 15)    
-				{   //
-					Cat1Process = POWERED_CLOSE;       //指令关机没有收到预期的“POWERED DOWN”，认为已经成功关机，不能再按键关机，否则可能出现重复开机的情况，而且15秒时间，已经过了推荐的供电维持时间，可以直接下电。
-				}    
-				break;  
-			case OFF_PWRKEY_DOWN:              //《Lierda_NT26-KCN%20B系列硬件设计手册_Rev1.8.pdf》在开机状态下，拉低PWRKEY持续650ms后释放            ；  模组内部进行系统关机，从PWRKEY拉低到关机完成时间约2s；
-				if(Cat1ProcessingTime >= 5)    //《硬件兼容性手册_ML307系列适用_V3.4.0.pdf》将PWR_ON/OFF引脚拉低3.5s ~ 4s
-				{   //
-					Cat1Process = OFF_PWRKEY_UP;          
-				}    
-				break;  
-			case KEEP_POWER:
-				if(Cat1ProcessingTime >= 12)     //<<Lierda NT26-FCN&NT26-KCN系列模组_Q兼容指令_TCPIP应用指导_Rev1.0>> 推荐关机后维持电源12秒时间再下电
-				{   //
-					Cat1Process = POWERED_CLOSE;    
-				}    
-				break; 
-			//case EXE_ATE0:         	
-			//case EXE_AT_CIMI:        
-			//case EXE_AT_CGPADDR:    
-			//case EXE_AT_CSQ:     
-			//case EXE_AT_QIOPEN:
-			//case EXE_AT_QISTATE_: 
-			default: 
-				if(Cat1ProcessingTime >= 15)
-				{   //
-					Cat1Processed = Cat1Processing;   
-					Pres.Cat1ProcessedHist = Cat1Processed;   
-					Cat1Process = (Cat1UartRxOk == 1) ? EXE_AT_POWD : OFF_PWRKEY_DOWN;   //串口正常的情况下，指定时间未能收到预期应答，则直接关机，如果是串口通讯问题，复位或关机  
-				}                 
-				break;
-			}
-		}
-				
-		if(Cat1Process == POWERED_CLOSED_OR_CAT1_IDLE && Cat1Processing == POWERED_CLOSED_OR_CAT1_IDLE && Pres.Module != 0)	
-		{   //                                               //通过Pres.Module != 0，确认Pres数据有效，而并非是初始化后的原始数据。              
-			//故障变化或者到点
-			Cat1ReqTimer++;
-			if(Pres.FalseStatusMi != Pres.FalseStatus  //故障变化，ADV_DATA_UP上报会同步故障状态
-			|| Cat1ReqTimer > ((unsigned long)Pres.ReqInterval * 60))  //到点
-			{   //
-				Pres.FalseStatusMi = Pres.FalseStatus;  
-				Cat1ReqTimer = 0;  
-				//广播数据在NB发送数据前实时装载,如在此处装载,可能出现MeterId还未生成的情况.
-				Pres.UpLocation = ADV_DATA_UP;          
-				LeftoverUpTime = DFT_RELINK_TIME;             
-				Cat1Process = POWERED_OPEN;         
-			}             
-		}    
-
-		if(Pres.Cal.second == 0)
-		{   //每分钟0秒处理事项			
-			//禁止按键上报功能时间控制
-			if(Pres.FalseStatus & DISABLED_KEY_F)	
-			{   //
-				DisabledKeyCnt++;
-				if(DisabledKeyCnt >= DISABLED_KEY_TIME)
-				{
-					Pres.FalseStatus &= ~DISABLED_KEY_F;
-				}
-			}
-			
-			//为预防按键死机,每分钟校准按键.
-			#if KEY_POWER_P
-			if(Pres.SystemStatus & KEY_PRESSING_F)
+			/*WDT Feed*/ 
+			#if !DEBUG
+			WDTFeedCnt++;
+			if(WDTFeedCnt >= WDT_FEED_INTERVAL)
 			{
-				if((VIEW_KEY_PxIN & VIEW_KEY_P) == 0)
-				{   //连续的2分钟的第0秒都被按着,认定为触摸按键故障,进行重启.
-					KEY_POWER_PxBCLR |= KEY_POWER_P;
-					Delayms(150);    //根据TTP223E-BA6(Yongjia(永嘉)).pdf文件，deepseek推荐延时100-150ms        
-					KEY_POWER_PxBSET |= KEY_POWER_P;
-				}
-				else
-				{
-					Pres.SystemStatus &= ~KEY_PRESSING_F;
-				}
-			}
-			else
-			{
-				if((VIEW_KEY_PxIN & VIEW_KEY_P) == 0)    
-					Pres.SystemStatus |= KEY_PRESSING_F;    //低电平表示按键被按着.
-				else
-					Pres.SystemStatus &= ~KEY_PRESSING_F;
+				MainLoopOption |= DO_WDT_FEED;			
 			}
 			#endif
+			
+			RunCalendar(&Pres.Cal.year); 
 
-			if(Pres.Cal.minute == 0 && Pres.Cal.hour == 0)
-			{   //每天0：0：0处理事项，、
-				//1）存在新增的流量，则保存
-				if(Pres.NewImp == 1)   //定时保存，减少掉电保存的机率，提高程序可靠性     
+			if(Cat1Process == POWERED_CLOSED_OR_CAT1_IDLE && Cat1Processing != POWERED_CLOSED_OR_CAT1_IDLE)    
+			{   //指令执行中				
+				//用“换电池”字符表示“通讯中”意思
+				if((Pres.FalseStatus & POWER_LOW_2ND_F) == 0)
 				{   //
-					UpdateFlashPresData();    
+					DisBlink_batt();
 				}
 				
-				//2）阶梯结算
-				//默认时钟正常的情况，年阶梯每年的1月1日，月阶梯是每月的1日，但考虑个别表，结算日未正常上电，在非结算日换上电池，如果日期已经跨结算日，程序不是立即结算，而是推迟到下一个0时0分0秒结算 
-				if((Pres.RunningMode == YEAR_STEP_MODE && Pres.Cal.year > Pres.StepStart.year) /*跨年*/
-				|| (Pres.RunningMode == MONTH_STEP_MODE && (Pres.Cal.year > Pres.StepStart.year || (Pres.Cal.year == Pres.StepStart.year && Pres.Cal.month > Pres.StepStart.month)))) /*跨年 || 跨月*/
+				char second;            
+				Cat1ProcessingTime++;        
+				second = Cat1ProcessingTime;  
+
+				if(Cat1Processing == EXE_SEND_DATA)
+				{   //                    
+					second %= SEND_INTERVAL;     
+				}               
+				else
+				{
+					second %= THE_REST_INTERVAL;     
+				}    
+
+				if(second == 0)
+				{
+					Cat1Process = Cat1Processing;  
+				}
+				
+				switch(Cat1Processing)
+				{ 
+				case POWERED_OPEN:
+					if(Cat1ProcessingTime >= 2)     //供电后2秒，去开机 《Lierda_NT26-KCN%20B系列硬件设计手册_Rev1.8.pdf》：在拉低PWRKEY引脚之前，需保证VBAT电压稳定，建议从VBAT上电到拉低PWRKEY引脚之间的时间间隔不少于30ms
+					{   //
+						Cat1Process = ON_PWRKEY_DOWN;  //去按下开机按键
+					}    
+					break;  
+				case ON_PWRKEY_DOWN:
+					if(Cat1ProcessingTime >= 5)         //《Lierda NT26-FCN&NT26-KCN系列模组_Q兼容指令_TCPIP应用指导_Rev1.0》：建议开机流程：PWRKEY拉低2’s后再拉高
+					{   //                              //《BJHH?HM609A系列_TCP(IP)应用指导_V1.0(1).pdf》：建议开机流程：PWRKEY拉低2’s后再拉高
+						Cat1Process = ON_PWRKEY_UP;     //《硬件兼容性手册_ML307系列适用_V3.4.0.pdf》，将PWR_ON/OFF引脚拉低2s ~ 3.5s
+					}                                   // 综合考虑，这里选择 >= 5
+					break;              
+				case EXE_AT_IPR_:
+					if(Cat1ProcessingTime >= 20)         
+					{   //   			
+						if((Pres.SystemStatus & USER_USED_F) == 0)  //未开户表，考虑是模块首次上电，因串口波特率不匹配，正常会进入到这，然后去改波特率
+						{   
+							Cat1Process =  EXE_AT_IPR;      /*115200 -> 9600*/						
+						}
+						else
+						{   //已开户表，波特率查询错误，应该是模组未能正常开机导致，这里进行重复操作
+							if(LeftoverUpTime > 0)   
+							{   //
+								LeftoverUpTime--;							
+								Cat1Process = POWERED_OPEN;  //直接再次发送.
+							}
+							else
+							{   //重复都未成功，考虑会否开户后更改了模组？以及考虑报故障一致性，去执行更改波特率，如果过串口故障，模组硬件故障等停在更改波特率
+								Cat1Process =  EXE_AT_IPR;      /*115200 -> 9600*/	
+							}						
+						}					
+					}    
+					break;
+				case EXE_AT_IPR:
+				case EXE1_AT_IPR:
+					if(Cat1ProcessingTime >= 15)         
+					{   //
+						Cat1Processed = Cat1Processing;   
+						Pres.Cat1ProcessedHist = Cat1Processed;   
+						Cat1Process = OFF_PWRKEY_DOWN; 
+					}    
+					break;
+				case EXE_AT_CGSN:    
+					if(Cat1ProcessingTime >= 15)         
+					{   //
+						Cat1Processed = Cat1Processing;  
+						Pres.Cat1ProcessedHist = Cat1Processed;   
+						Cat1Process = OFF_PWRKEY_DOWN;   //不能正常接收CGSN，很可能是串口通讯问题，不执行关机指令，直接通过PWRKEY按键关机  
+					}
+					break;				
+				case EXE_ATI:    
+					if(Cat1ProcessingTime >= 15)         
+					{   //
+						Cat1Processed = Cat1Processing;   
+						Pres.Cat1ProcessedHist = Cat1Processed;   
+						Cat1Process = OFF_PWRKEY_DOWN;   //不能识别模组的具体型号，不执行关机指令，直接通过PWRKEY按键关机  
+					}
+					break;	
+				case EXE_AT_CPIN_:  
+				case EXE_AT_CFUN_:       
+					if(Cat1ProcessingTime >= 25)              //AT+CPIN? 最大响应时间为25秒
+					{   //
+						Cat1Processed = Cat1Processing;     
+						Pres.Cat1ProcessedHist = Cat1Processed;   
+						Cat1Process = (Cat1UartRxOk == 1) ? EXE_AT_POWD : OFF_PWRKEY_DOWN;   //串口正常的情况下，指定时间未能收到预期应答，则直接关机，如果是串口通讯问题，复位或关机    
+					}
+					break;          
+				case EXE_AT_CGATT_:    
+				case EXE_AT_CEREG_:
+					if(Cat1ProcessingTime >= 70)               //最大响应时间为70秒
+					{   //
+						Cat1Processed = Cat1Processing;   
+						Pres.Cat1ProcessedHist = Cat1Processed;   
+						Cat1Process = (Cat1UartRxOk == 1) ? EXE_AT_POWD : OFF_PWRKEY_DOWN;   //串口正常的情况下，指定时间未能收到预期应答，则直接关机，如果是串口通讯问题，复位或关机   
+					}
+					break;    
+				case EXE_AT_SEND:
+					if(Cat1ProcessingTime >= THE_REST_INTERVAL - 1)    // EXE_AT_QISEND指令不进行重复操作，因为重复可能把“AT+QISEND=0,xx”当作数据发送了。 
+					{   //
+						Cat1Process = EXE_SEND_DATA;    
+					}                 
+					break; 			
+				case EXE_SEND_DATA:
+					if(Cat1ProcessingTime >= SEND_INTERVAL - 1)       // EXE_SEND_DATA指令不进行重复操作，因为重复可能把下发的数据当作无效指令忽略    
+					{   //                                            
+						Cat1Process = EXE_SEND_DATA_QUERY;      //仿真测试中，容易出现收不到"SEND OK"应答，进入到此处，通过查询指令进行恢复。
+					}    
+					break;	
+				case EXE_SEND_DATA_QUERY:	
+					if(Cat1ProcessingTime >= 25)
+					{   //
+						Cat1Processed = Cat1Processing;   
+						Pres.Cat1ProcessedHist = Cat1Processed;   
+						Cat1Process = (Cat1UartRxOk == 1) ? EXE_AT_POWD : OFF_PWRKEY_DOWN;   //串口正常的情况下，指定时间未能收到预期应答，则直接关机，如果是串口通讯问题，复位或关机 
+					}                 
+					break;
+				case EXE_AT_RD:
+					if(Cat1ProcessingTime >= 15)    
+					{   //数据上报完成.
+						if((Pres.SystemStatus & GET_COULD_RSP_F) == 0)
+						{   //未收到云端应答.
+							//如果此步模组死机了，可以在下步骤的EXE_AT_LIPSEND发现，这里就不考虑对模组进行复位
+							if(LeftoverUpTime > 0)   
+							{   //
+								LeftoverUpTime--;
+								Cat1Process = EXE_AT_SEND;  //直接再次发送.
+							}
+							else
+							{
+								//Cat1Processed = Cat1Processing;  
+								//Pres.Cat1ProcessedHist = Cat1Processed;   
+								Pres.Cat1ProcessedHist = POWERED_CLOSED_OR_CAT1_IDLE;    //EXE_AT_RD指令会一直查询，不是都是数据上报，云端应答
+								Cat1Process = EXE_AT_POWD; 
+								
+								//本次上报无云端应答
+								Pres.NoCouldAckCnt++;
+							}
+						}
+						else
+						{   //收到云端应答，说明数据成功上报。
+							if(Pres.UpLocation == END_FRAME_UP)
+							{
+								Cat1Process = EXE_AT_CLOSE;
+
+								//收到云端应答
+								ClearDetPass();    //最近次的报警器透传数据已经成功上报，则清零，避免重复上报.
+								Pres.NoCouldAckCnt = 0;
+								Pres.Cat1ProcessedHist = POWERED_CLOSED_OR_CAT1_IDLE;    //收到应答，说明故障已经上报给云端，这里要清0
+							}
+							else
+							{
+								Pres.UpLocation = UmuUplinkFlg ? UMU_INFO_ARRAY_UP : END_FRAME_UP;
+								LeftoverUpTime = DFT_RELINK_TIME;
+								Cat1Process = EXE_AT_SEND;
+							}
+						}                                              
+					}  
+					break;
+				case EXE_AT_POWD:
+					if(Cat1ProcessingTime >= 15)    
+					{   //
+						Cat1Process = POWERED_CLOSE;       //指令关机没有收到预期的“POWERED DOWN”，认为已经成功关机，不能再按键关机，否则可能出现重复开机的情况，而且15秒时间，已经过了推荐的供电维持时间，可以直接下电。
+					}    
+					break;  
+				case OFF_PWRKEY_DOWN:              //《Lierda_NT26-KCN%20B系列硬件设计手册_Rev1.8.pdf》在开机状态下，拉低PWRKEY持续650ms后释放            ；  模组内部进行系统关机，从PWRKEY拉低到关机完成时间约2s；
+					if(Cat1ProcessingTime >= 5)    //《硬件兼容性手册_ML307系列适用_V3.4.0.pdf》将PWR_ON/OFF引脚拉低3.5s ~ 4s
+					{   //
+						Cat1Process = OFF_PWRKEY_UP;          
+					}    
+					break;  
+				case KEEP_POWER:
+					if(Cat1ProcessingTime >= 12)     //<<Lierda NT26-FCN&NT26-KCN系列模组_Q兼容指令_TCPIP应用指导_Rev1.0>> 推荐关机后维持电源12秒时间再下电
+					{   //
+						Cat1Process = POWERED_CLOSE;    
+					}    
+					break; 
+				//case EXE_ATE0:         	
+				//case EXE_AT_CIMI:        
+				//case EXE_AT_CGPADDR:    
+				//case EXE_AT_CSQ:     
+				//case EXE_AT_QIOPEN:
+				//case EXE_AT_QISTATE_: 
+				default: 
+					if(Cat1ProcessingTime >= 15)
+					{   //
+						Cat1Processed = Cat1Processing;   
+						Pres.Cat1ProcessedHist = Cat1Processed;   
+						Cat1Process = (Cat1UartRxOk == 1) ? EXE_AT_POWD : OFF_PWRKEY_DOWN;   //串口正常的情况下，指定时间未能收到预期应答，则直接关机，如果是串口通讯问题，复位或关机  
+					}                 
+					break;
+				}
+			}
+					
+			if(Cat1Process == POWERED_CLOSED_OR_CAT1_IDLE && Cat1Processing == POWERED_CLOSED_OR_CAT1_IDLE && Pres.Module != 0)	
+			{   //                                               //通过Pres.Module != 0，确认Pres数据有效，而并非是初始化后的原始数据。 
+				//用“换电池”字符表示“通讯中”意思
+				if((Pres.FalseStatus & POWER_LOW_2ND_F) == 0)
 				{   //
-					Pres.PrevStepTotalV = Pres.StepTotalV;
-					Pres.StepTotalV = 0;
-					Copy(&Pres.Cal.year, &Pres.StepStart.year, 3);
-					UpdateFlashPresData();				
+					DisOff_batt();
+				}
+				
+				//故障变化或者到点
+				Cat1ReqTimer++;
+				if(Pres.FalseStatusMi != Pres.FalseStatus  //故障变化，ADV_DATA_UP上报会同步故障状态
+				|| Cat1ReqTimer > ((unsigned long)Pres.ReqInterval * 60))  //到点
+				{   //
+					Pres.FalseStatusMi = Pres.FalseStatus;  
+					Cat1ReqTimer = 0;  
+					//广播数据在NB发送数据前实时装载,如在此处装载,可能出现MeterId还未生成的情况.
+					Pres.UpLocation = ADV_DATA_UP;          
+					LeftoverUpTime = DFT_RELINK_TIME;             
+					Cat1Process = POWERED_OPEN;         
+				}             
+			}    
+
+			if(Pres.Cal.second == 0)
+			{   //每分钟0秒处理事项			
+				//禁止按键上报功能时间控制
+				if(Pres.FalseStatus & DISABLED_KEY_F)	
+				{   //
+					DisabledKeyCnt++;
+					if(DisabledKeyCnt >= DISABLED_KEY_TIME)
+					{
+						Pres.FalseStatus &= ~DISABLED_KEY_F;
+					}
+				}
+				
+				//为预防按键死机,每分钟校准按键.
+				#if KEY_POWER_P
+				if(Pres.SystemStatus & KEY_PRESSING_F)
+				{
+					if((VIEW_KEY_PxIN & VIEW_KEY_P) == 0)
+					{   //连续的2分钟的第0秒都被按着,认定为触摸按键故障,进行重启.
+						KEY_POWER_PxBCLR |= KEY_POWER_P;
+						Delayms(150);    //根据TTP223E-BA6(Yongjia(永嘉)).pdf文件，deepseek推荐延时100-150ms        
+						KEY_POWER_PxBSET |= KEY_POWER_P;
+					}
+					else
+					{
+						Pres.SystemStatus &= ~KEY_PRESSING_F;
+					}
+				}
+				else
+				{
+					if((VIEW_KEY_PxIN & VIEW_KEY_P) == 0)    
+						Pres.SystemStatus |= KEY_PRESSING_F;    //低电平表示按键被按着.
+					else
+						Pres.SystemStatus &= ~KEY_PRESSING_F;
+				}
+				#endif
+
+				if(Pres.Cal.minute == 0 && Pres.Cal.hour == 0)
+				{   //每天0：0：0处理事项，、
+					//1）存在新增的流量，则保存
+					if(Pres.NewImp == 1)   //定时保存，减少掉电保存的机率，提高程序可靠性     
+					{   //
+						UpdateFlashPresData();    
+					}
+					
+					//2）阶梯结算
+					//默认时钟正常的情况，年阶梯每年的1月1日，月阶梯是每月的1日，但考虑个别表，结算日未正常上电，在非结算日换上电池，如果日期已经跨结算日，程序不是立即结算，而是推迟到下一个0时0分0秒结算 
+					if((Pres.RunningMode == YEAR_STEP_MODE && Pres.Cal.year > Pres.StepStart.year) /*跨年*/
+					|| (Pres.RunningMode == MONTH_STEP_MODE && (Pres.Cal.year > Pres.StepStart.year || (Pres.Cal.year == Pres.StepStart.year && Pres.Cal.month > Pres.StepStart.month)))) /*跨年 || 跨月*/
+					{   //
+						Pres.PrevStepTotalV = Pres.StepTotalV;
+						Pres.StepTotalV = 0;
+						Copy(&Pres.Cal.year, &Pres.StepStart.year, 3);
+						UpdateFlashPresData();				
+					}
+				}
+				
+				if(Pres.Cal.minute == 0 && Pres.Cal.hour == 0 && Pres.Cal.day == 1)
+				{   //每月1号的0时0分0秒，月数据保存    
+					Pres.MonthlyV[6] = Pres.MonthlyV[5];
+					Pres.MonthlyV[5] = Pres.MonthlyV[4];
+					Pres.MonthlyV[4] = Pres.MonthlyV[3];
+					Pres.MonthlyV[3] = Pres.MonthlyV[2];
+					Pres.MonthlyV[2] = Pres.MonthlyV[1];
+					Pres.MonthlyV[1] = Pres.MonthlyV[0];
+					Pres.MonthlyV[0] = 0;    
+					UpdateFlashPresData();
 				}
 			}
-			
-			if(Pres.Cal.minute == 0 && Pres.Cal.hour == 0 && Pres.Cal.day == 1)
-			{   //每月1号的0时0分0秒，月数据保存    
-				Pres.MonthlyV[6] = Pres.MonthlyV[5];
-				Pres.MonthlyV[5] = Pres.MonthlyV[4];
-				Pres.MonthlyV[4] = Pres.MonthlyV[3];
-				Pres.MonthlyV[3] = Pres.MonthlyV[2];
-				Pres.MonthlyV[2] = Pres.MonthlyV[1];
-				Pres.MonthlyV[1] = Pres.MonthlyV[0];
-				Pres.MonthlyV[0] = 0;    
-				UpdateFlashPresData();
-			}
-		}
 
-		//电压的测量和判断
-		AdcRegInit_VREF(POWER_ADC_CHANNEL);
-		Pres.Voltage_ = AdcSimpleBatteryV(); 
-		//
-		if(((Pres.FalseStatus & POWER_LOW_1ST_F) == 0) 
-		&& ((Pres.FalseStatus & POWER_LOW_2ND_F) == 0))
-		{
-			static char down = 0;  
-			static char low1 = 0;
-
-			DisOff_batt();
-			if(Pres.Voltage_ < POWER_DOWN_VOLT)
+			//电压的测量和判断
+			AdcRegInit_VREF(POWER_ADC_CHANNEL);
+			Pres.Voltage_ = AdcSimpleBatteryV(); 
+			//
+			if(((Pres.FalseStatus & POWER_LOW_1ST_F) == 0) 
+			&& ((Pres.FalseStatus & POWER_LOW_2ND_F) == 0))
 			{
-				down++;
+				static char down = 0;  
+				static char low1 = 0;
+
+				//DisOff_batt();
+				if(Pres.Voltage_ < POWER_DOWN_VOLT)
+				{
+					down++;
+				}
+				else
+				{
+					down = 0;
+				}
+
+				if(Pres.Voltage_ < POWER_LOW1_VOLT) 
+				{
+					low1++;
+				}
+				else
+				{
+					low1 = 0;
+				}
+				
+				if(down > 1)     
+				{
+					down = 0;
+					low1 = 0;
+					MainLoopOption |= DO_POWER_LOW_2ND;
+				}
+				else if(low1 > 60)   
+				{
+					down = 0;
+					low1 = 0;
+					MainLoopOption |= DO_POWER_LOW_1ST;
+				}
+			}
+			else if(((Pres.FalseStatus & POWER_LOW_1ST_F) != 0) 
+			&& ((Pres.FalseStatus & POWER_LOW_2ND_F) == 0))
+			{
+				static char down = 0;  
+				static char low2 = 0;
+
+				//DisBlink_batt();
+				//DisOn_batt();
+		
+				if(Pres.Voltage_ < POWER_DOWN_VOLT)
+				{
+					down++;
+				}
+				else
+				{
+					down = 0;
+				}
+
+				if(Pres.Voltage_ < POWER_LOW2_VOLT) 
+				{
+					low2++;
+				}
+				else
+				{
+					low2 = 0;
+				}
+				
+				if(down > 1 || low2 > 60)       
+				{
+					down = 0;
+					low2 = 0;
+					MainLoopOption |= DO_POWER_LOW_2ND;
+				}
 			}
 			else
-			{
-				down = 0;
-			}
-
-			if(Pres.Voltage_ < POWER_LOW1_VOLT) 
-			{
-				low1++;
-			}
-			else
-			{
-				low1 = 0;
-			}
-			
-			if(down > 1)     
-			{
-				down = 0;
-				low1 = 0;
-				MainLoopOption |= DO_POWER_LOW_2ND;
-			}
-			else if(low1 > 60)   
-			{
-				down = 0;
-				low1 = 0;
-				MainLoopOption |= DO_POWER_LOW_1ST;
-			}
-		}
-		else if(((Pres.FalseStatus & POWER_LOW_1ST_F) != 0) 
-		&& ((Pres.FalseStatus & POWER_LOW_2ND_F) == 0))
-		{
-			static char down = 0;  
-			static char low2 = 0;
-
-			DisBlink_batt();
-	
-			if(Pres.Voltage_ < POWER_DOWN_VOLT)
-			{
-				down++;
-			}
-			else
-			{
-				down = 0;
-			}
-
-			if(Pres.Voltage_ < POWER_LOW2_VOLT) 
-			{
-				low2++;
-			}
-			else
-			{
-				low2 = 0;
-			}
-			
-			if(down > 1 || low2 > 60)       
-			{
-				down = 0;
-				low2 = 0;
-				MainLoopOption |= DO_POWER_LOW_2ND;
-			}
-		}
-		else
-		{   
-			static char on = 0;    
-	  
-			if(Pres.Voltage_ < POWER_ON_VOLT)  
-			{
-				on = 0; 
-				DisBlink_batt();
-			}
-			else
-			{
-				on++;
-				DisOn_batt();
-			} 
-			
-			if(on > 11)
-			{
-				on = 0;
-				MainLoopOption |= DO_POWER_ON;
-			}	
-			else if(on > 4)  //为了避免电池回升造成旧电池重新上电，这里去开启CAT1模组上报，以增加整机功耗。  
-			{
-				Cat1ReqTimer = MAX_REQ_INTERVAL_SEC;    //上报时间设置为ReqInterval最大可能值,条件许可情况下,即刻上传起始帧.
-			}			
-		}  
-
-		/*液晶的循环显示*/
-		if(DisTimer != 0)  
-		{
-			DisTimer--;
-		}
-		else
-		{   			
-			//本来舒总提议，去掉常规的逐屏显示，但后续考虑，为了方便用户手机录屏，液晶还是规划整套循环显示.
-			/* 剩余                                     
-			 - 购入                                    
-			 - 累计  ----（金额模式）                              
-				 |          - 阶梯累计
-			  计 |          - 阶梯1单价1
-			  量 |          - 阶梯2单价2
-			  模 |          - 阶梯3单价3
-			  式 |          - 当前日期
-				 |          - 当前时间								 
-			- 表号H	-----							 
-			- 表号L								
-			- 版本号							  
-			- 公司号	
-			- 模组故障码  	  (故障规划在最后，便于出现故障时和剩余的循环显示）				  
-			- 表故障码		（仅存在故障时显示，否则跳过）			  
-			- 剩余								 
-		   */                                          
-			
-			switch(DisView)
-			{
-			case VIEW_REMAIN:
-				if(Pres.SystemStatus & CAT1_UPLINKING_F)
+			{   
+				static char on = 0;    
+		  
+				if(Pres.Voltage_ < POWER_ON_VOLT)  
 				{
-					LCDis(VIEW_CHR_UPLINK,PER_VIEW_DIS_SEC);				
-				}			
-				else if(Cat1Processed != POWERED_CLOSED_OR_CAT1_IDLE) 
+					on = 0; 
+					//DisBlink_batt();
+					//DisOn_batt();
+				}
+				else
 				{
-					LCDis(VIEW_MODULE_ERRCODE,PER_VIEW_DIS_SEC);   
-				}
-				else if(Pres.ClientId == 0 && Pres.TotalV == 0 && Pres.RemainX == 0)   
-				{       //未开户的表长显表号
-					LCDis(VIEW_METERID_ALWAYS,PER_VIEW_DIS_SEC); 
-				}
-				else if((Pres.ClientId != 0 && ((Pres.FalseStatus & ~DET_OFFLINE_F) != 0))  //已经开户的表，排除 - 报警器离线
-				|| ((Pres.FalseStatus & ~(DET_OFFLINE_F | ASK_BUY_F | REMAIN_RUN_OUT_OF_F)) != 0))  //未开户的表，排除 - 报警器离线 | 到达提示量充值量 | 到达允许透支量
-				{      
-					LCDis(VIEW_FALSE,PER_VIEW_DIS_SEC);					
-				}
-				else if(Pres.FalseStatus & ASK_BUY_F || Pres.OptionalFunc & LCD_DIS_ON_CEASELESS)
+					on++;
+					//DisOn_batt();
+					//DisOff_batt();
+				} 
+				
+				if(on > 11)
 				{
-					LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC); 
-				}
-				else   
-				{
-					LCDis(VIEW_LCD_OFF,250); 
-				}
-				break;				
-			case VIEW_LCD_OFF:
-				LCDis(VIEW_LCD_OFF,250);    //250秒刷新1次.
-				break;
-			case VIEW_METERID_ALWAYS:
-				if(Pres.SystemStatus & CAT1_UPLINKING_F)
-				{
-					LCDis(VIEW_CHR_UPLINK,PER_VIEW_DIS_SEC);				
+					on = 0;
+					MainLoopOption |= DO_POWER_ON;
 				}	
-				else if(Cat1Processed != POWERED_CLOSED_OR_CAT1_IDLE)	
+				else if(on > 4)  //为了避免电池回升造成旧电池重新上电，这里去开启CAT1模组上报，以增加整机功耗。  
 				{
-					LCDis(VIEW_MODULE_ERRCODE,PER_VIEW_DIS_SEC);   
-				}
-				else if((Pres.FalseStatus & ~(DET_OFFLINE_F | ASK_BUY_F | REMAIN_RUN_OUT_OF_F)) != 0)   //报警器离线 | 到达提示充值量 | 到达允许透支量
+					Cat1ReqTimer = MAX_REQ_INTERVAL_SEC;    //上报时间设置为ReqInterval最大可能值,条件许可情况下,即刻上传起始帧.
+				}			
+			}  
+
+			/*液晶的循环显示*/
+			if(DisTimer != 0)  
+			{
+				DisTimer--;
+			}
+			else
+			{   			
+				//本来舒总提议，去掉常规的逐屏显示，但后续考虑，为了方便用户手机录屏，液晶还是规划整套循环显示.
+				/* 剩余                                     
+				 - 购入                                    
+				 - 累计  ----（金额模式）                              
+					 |          - 阶梯累计
+				  计 |          - 阶梯1单价1
+				  量 |          - 阶梯2单价2
+				  模 |          - 阶梯3单价3
+				  式 |          - 当前日期
+					 |          - 当前时间								 
+				- 表号H	-----							 
+				- 表号L								
+				- 版本号							  
+				- 公司号	
+				- 模组故障码  	  (故障规划在最后，便于出现故障时和剩余的循环显示）				  
+				- 表故障码		（仅存在故障时显示，否则跳过）			  
+				- 剩余								 
+			   */                                          
+				
+				switch(DisView)
 				{
-					LCDis(VIEW_FALSE,PER_VIEW_DIS_SEC);					
-				}
-				else
-				{
-					LCDis(VIEW_METERID_ALWAYS,PER_VIEW_DIS_SEC);  
-				}
-				break;  
-			case VIEW_PURCHASE:             
-				LCDis(VIEW_TOTAL,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_TOTAL:              
-				if(Pres.RunningMode != VOLUME_MODE)
-				{
-					LCDis(VIEW_STEP_TOTAL,PER_VIEW_DIS_SEC);
-				}
-				else
-				{
+				case VIEW_REMAIN:
+					//if(Pres.SystemStatus & CAT1_UPLINKING_F)
+					//{
+					//	LCDis(VIEW_CHR_UPLINK,PER_VIEW_DIS_SEC);				
+					//}			
+					//else 
+					if(Cat1Processed != POWERED_CLOSED_OR_CAT1_IDLE) 
+					{
+						LCDis(VIEW_MODULE_ERRCODE,PER_VIEW_DIS_SEC);   
+					}
+					else if(Pres.ClientId == 0 && Pres.TotalV == 0 && Pres.RemainX == 0)   
+					{       //未开户的表长显表号
+						LCDis(VIEW_METERID_ALWAYS,PER_VIEW_DIS_SEC); 
+					}
+					else if((Pres.ClientId != 0 && ((Pres.FalseStatus & ~DET_OFFLINE_F) != 0))  //已经开户的表，排除 - 报警器离线
+					|| ((Pres.FalseStatus & ~(DET_OFFLINE_F | ASK_BUY_F | REMAIN_RUN_OUT_OF_F)) != 0))  //未开户的表，排除 - 报警器离线 | 到达提示量充值量 | 到达允许透支量
+					{      
+						LCDis(VIEW_FALSE,PER_VIEW_DIS_SEC);					
+					}
+					else if(Pres.FalseStatus & ASK_BUY_F || Pres.OptionalFunc & LCD_DIS_ON_CEASELESS)
+					{
+						LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC); 
+					}
+					else   
+					{
+						LCDis(VIEW_LCD_OFF,250); 
+					}
+					break;				
+				case VIEW_LCD_OFF:
+					LCDis(VIEW_LCD_OFF,250);    //250秒刷新1次.
+					break;
+				case VIEW_METERID_ALWAYS:
+					//if(Pres.SystemStatus & CAT1_UPLINKING_F)
+					//{
+					//	LCDis(VIEW_CHR_UPLINK,PER_VIEW_DIS_SEC);				
+					//}	
+					//else 
+					if(Cat1Processed != POWERED_CLOSED_OR_CAT1_IDLE)	
+					{
+						LCDis(VIEW_MODULE_ERRCODE,PER_VIEW_DIS_SEC);   
+					}
+					else if((Pres.FalseStatus & ~(DET_OFFLINE_F | ASK_BUY_F | REMAIN_RUN_OUT_OF_F)) != 0)   //报警器离线 | 到达提示充值量 | 到达允许透支量
+					{
+						LCDis(VIEW_FALSE,PER_VIEW_DIS_SEC);					
+					}
+					else
+					{
+						LCDis(VIEW_METERID_ALWAYS,PER_VIEW_DIS_SEC);  
+					}
+					break;  
+				case VIEW_PURCHASE:             
+					LCDis(VIEW_TOTAL,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_TOTAL:              
+					if(Pres.RunningMode != VOLUME_MODE)
+					{
+						LCDis(VIEW_STEP_TOTAL,PER_VIEW_DIS_SEC);
+					}
+					else
+					{
+						if(ExistMeterIdH())
+							LCDis(VIEW_METERID_H,PER_VIEW_DIS_SEC);
+						else
+							LCDis(VIEW_METERID_L,PER_VIEW_DIS_SEC);	
+					} 
+					break;  
+				 case VIEW_STEP_TOTAL:
+					LCDis(VIEW_STEP1_PRICE1,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_STEP1_PRICE1:
+					LCDis(VIEW_STEP2_PRICE2,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_STEP2_PRICE2:
+					LCDis(VIEW_STEP3_PRICE3,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_STEP3_PRICE3:
+					LCDis(VIEW_DATE,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_DATE:
+					LCDis(VIEW_TIME,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_TIME:
 					if(ExistMeterIdH())
 						LCDis(VIEW_METERID_H,PER_VIEW_DIS_SEC);
 					else
 						LCDis(VIEW_METERID_L,PER_VIEW_DIS_SEC);	
-				} 
-				break;  
-			 case VIEW_STEP_TOTAL:
-				LCDis(VIEW_STEP1_PRICE1,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_STEP1_PRICE1:
-				LCDis(VIEW_STEP2_PRICE2,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_STEP2_PRICE2:
-				LCDis(VIEW_STEP3_PRICE3,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_STEP3_PRICE3:
-				LCDis(VIEW_DATE,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_DATE:
-				LCDis(VIEW_TIME,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_TIME:
-				if(ExistMeterIdH())
-					LCDis(VIEW_METERID_H,PER_VIEW_DIS_SEC);
-				else
-					LCDis(VIEW_METERID_L,PER_VIEW_DIS_SEC);	
-				break;	
-			case VIEW_METERID_H:
-				LCDis(VIEW_METERID_L,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_METERID_L:
-				LCDis(VIEW_VERSION,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_VERSION:
-				LCDis(VIEW_CLIENT_ID,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_CLIENT_ID:
-				LCDis(VIEW_MODULE_ERRCODE,PER_VIEW_DIS_SEC);
-				break;
-			case VIEW_MODULE_ERRCODE:				
-				if(GetFalseStatusView())   
-					LCDis(VIEW_FALSE,PER_VIEW_DIS_SEC);
-				else
+					break;	
+				case VIEW_METERID_H:
+					LCDis(VIEW_METERID_L,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_METERID_L:
+					LCDis(VIEW_VERSION,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_VERSION:
+					LCDis(VIEW_CLIENT_ID,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_CLIENT_ID:
+					LCDis(VIEW_MODULE_ERRCODE,PER_VIEW_DIS_SEC);
+					break;
+				case VIEW_MODULE_ERRCODE:				
+					if(GetFalseStatusView())   
+						LCDis(VIEW_FALSE,PER_VIEW_DIS_SEC);
+					else
+						LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);
+					break;
+				default:             
 					LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);
-				break;
-			default:             
-				LCDis(VIEW_REMAIN,PER_VIEW_DIS_SEC);
-				break;
+					break;
+				}
 			}
 		}
 
@@ -3119,14 +3178,13 @@ void ParseUartBuf(char offset)
 	else
 	{   //
 		Copy(&NbDown.Info[0], (char*)&BleDown.ClientId, BLE_DOWN_INFO_LEN);  
-		DecodeBleDownToPres();             //解码BleDown中的数据,解码结果通过Pres.DownlinkAck,Pres.BleSeg体现.             
+		DecodeBleDownToPres();             //解码BleDown中的数据,解码结果通过Pres.DownlinkAck,Pres.BleSeg体现.    		
 		LoadBleUpInfo(Pres.BleSeg);        //把解码后对应的Seg,导入到BleUp.
-		UpdateFlashPresData();             //
-		
+		UpdateFlashPresData();             //			
 		Copy(&Pres.BleMac[0], &Buf.Data[0], 6);                   
 		Copy((char*)&BleUp.BleSegClientId, &Buf.Data[7], BLE_UP_INFO_LEN);   
-
-		Pres.UpLocation = BLEM_DATA_UP;
+		//Pres.UpLocation = BLEM_DATA_UP;
+		Pres.UpLocation = (Pres.BleSeg == MANAGE_SEG && UmuUplinkFlg) ? UMU_INFO_ARRAY_UP : BLEM_DATA_UP;   //如果下发了管理指令且勾选了UMU（无初始化操作），则第一时间直接上报UMU数组，提高点效率
 		LeftoverUpTime = DFT_RELINK_TIME;
 		Cat1Process = EXE_AT_SEND;    
 		
@@ -3140,7 +3198,7 @@ void ParseUartBuf(char offset)
 				LCDis(VIEW_METERID_H,PER_VIEW_DIS_SEC);
 			else
 				LCDis(VIEW_METERID_L,PER_VIEW_DIS_SEC);
-		} 
+		}
 	}    
 }
 

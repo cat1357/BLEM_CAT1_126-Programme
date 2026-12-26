@@ -14,7 +14,7 @@
 #ifndef __BLEM_CAT1_126_V10_DEF__
 #define __BLEM_CAT1_126_V10_DEF__
 
-#define DEBUG                       (1) 
+#define DEBUG                       (0) 
 
 #define STR_QIOPEN                  "AT+QIOPEN=1,0,\"UDP\",\"www.zp09.cn\",1025,0,0\r"    //NT26 , HM609A
 #define STR_MIPOPEN                 "AT+MIPOPEN=0,\"UDP\",\"www.zp09.cn\",1025,60,3\r"    //ML307R
@@ -457,8 +457,9 @@
 #define VIEW_METERID_ALWAYS         (68)      //液晶常显表号
 //#define VIEW_CHR_BUSY               (69)
 //#define VIEW_CHR_SLEEP              (70)      //显示SLEEP，表示按键已经被禁用（休眠），需等待20分钟
-#define VIEW_CHR_UPLINK             (71)												  
-												  
+//#define VIEW_CHR_UPLINK             (71)												  
+//#define VIEW_CHR_DOWNLINK           (72)
+#define VIEW_CHR_UP                 (72)												  
 
 //下面宏定义值会用于显示,和NBTO兼容,不可随意调整.
 #define VIEW_XOR_ERR                (1)    /*卡片xor效验错误*/
